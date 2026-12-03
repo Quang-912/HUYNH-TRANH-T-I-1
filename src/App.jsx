@@ -36,6 +36,7 @@ import {
   ChevronDown,
   Eye,
   Sparkles,
+  Home,
 } from 'lucide-react';
 
 // ============================================================================
@@ -167,29 +168,89 @@ const GAME_CATALOG = [
 
 const DIFF_LABELS = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
 
-// Ảnh mặc định SVG sắc nét nếu Chủ phòng chưa tải ảnh riêng
-const DEFAULT_PUZZLE_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0284c7"/>
-        <stop offset="58%" stop-color="#38bdf8"/>
-        <stop offset="100%" stop-color="#fde68a"/>
-      </linearGradient>
-    </defs>
-    <rect width="400" height="400" fill="url(#sky)"/>
-    <circle cx="315" cy="82" r="42" fill="#fde047"/>
-    <path d="M0 280 L105 150 L210 265 L315 165 L400 255 L400 400 L0 400 Z" fill="#0f766e"/>
-    <path d="M0 318 Q110 262 220 318 T400 308 L400 400 L0 400 Z" fill="#10b981"/>
-    <rect x="150" y="230" width="100" height="84" rx="8" fill="#fef3c7"/>
-    <polygon points="135,235 200,178 265,235" fill="#ef4444"/>
-    <rect x="184" y="274" width="32" height="40" rx="4" fill="#78350f"/>
-    <circle cx="82" cy="95" r="24" fill="#ffffff" opacity="0.92"/>
-    <circle cx="108" cy="95" r="28" fill="#ffffff" opacity="0.92"/>
-    <circle cx="134" cy="98" r="20" fill="#ffffff" opacity="0.92"/>
-    <text x="200" y="372" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#ffffff">HUYNH DE TRANH TAI</text>
-  </svg>`
-)}`;
+// Kho ảnh mặc định đa dạng cho Xếp hình ghép mảnh để mỗi phòng mới luôn đổi đề khác phòng trước
+const PUZZLE_PRESET_IMAGES = [
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0284c7"/>
+          <stop offset="58%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#fde68a"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#sky)"/>
+      <circle cx="315" cy="82" r="42" fill="#fde047"/>
+      <path d="M0 280 L105 150 L210 265 L315 165 L400 255 L400 400 L0 400 Z" fill="#0f766e"/>
+      <path d="M0 318 Q110 262 220 318 T400 308 L400 400 L0 400 Z" fill="#10b981"/>
+      <rect x="150" y="230" width="100" height="84" rx="8" fill="#fef3c7"/>
+      <polygon points="135,235 200,178 265,235" fill="#ef4444"/>
+      <rect x="184" y="274" width="32" height="40" rx="4" fill="#78350f"/>
+      <circle cx="82" cy="95" r="24" fill="#ffffff" opacity="0.92"/>
+      <circle cx="108" cy="95" r="28" fill="#ffffff" opacity="0.92"/>
+      <circle cx="134" cy="98" r="20" fill="#ffffff" opacity="0.92"/>
+      <text x="200" y="372" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#ffffff">HUYNH DE TRANH TAI #1</text>
+    </svg>`
+  )}`,
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="sunset" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#312e81"/>
+          <stop offset="50%" stop-color="#be185d"/>
+          <stop offset="100%" stop-color="#fb923c"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#sunset)"/>
+      <circle cx="200" cy="185" r="78" fill="#fde047" opacity="0.9"/>
+      <polygon points="0,330 95,190 190,330" fill="#1e1b4b"/>
+      <polygon points="140,330 250,165 360,330" fill="#0f172a"/>
+      <polygon points="255,330 340,210 425,330" fill="#1e293b"/>
+      <rect x="0" y="325" width="400" height="75" fill="#090d16"/>
+      <circle cx="70" cy="70" r="3" fill="#fff"/>
+      <circle cx="135" cy="52" r="2.5" fill="#fef08a"/>
+      <circle cx="330" cy="65" r="3" fill="#fff"/>
+      <text x="200" y="372" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#fde047">ĐỈNH CAO HUYNH ĐỆ #2</text>
+    </svg>`
+  )}`,
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="cyber" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#042f2e"/>
+          <stop offset="60%" stop-color="#0f766e"/>
+          <stop offset="100%" stop-color="#14b8a6"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#cyber)"/>
+      <circle cx="200" cy="190" r="105" fill="none" stroke="#5eead4" stroke-width="6" stroke-dasharray="18 10"/>
+      <circle cx="200" cy="190" r="72" fill="#134e4a" stroke="#2dd4bf" stroke-width="4"/>
+      <polygon points="200,122 255,220 145,220" fill="#fde047"/>
+      <circle cx="200" cy="188" r="18" fill="#0f172a"/>
+      <text x="200" y="372" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#ffffff">ĐẤU TRƯỜNG BÍ ẨN #3</text>
+    </svg>`
+  )}`,
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="royal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4c1d95"/>
+          <stop offset="55%" stop-color="#7e22ce"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#royal)"/>
+      <polygon points="105,250 125,135 170,195 200,115 230,195 275,135 295,250" fill="#fbbf24" stroke="#fef08a" stroke-width="4"/>
+      <rect x="105" y="250" width="190" height="32" rx="8" fill="#f59e0b"/>
+      <circle cx="200" cy="266" r="7" fill="#ef4444"/>
+      <circle cx="150" cy="266" r="6" fill="#38bdf8"/>
+      <circle cx="250" cy="266" r="6" fill="#34d399"/>
+      <text x="200" y="372" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#ffffff">VƯƠNG MIỆN CHIẾN THẮNG #4</text>
+    </svg>`
+  )}`,
+];
+
+const DEFAULT_PUZZLE_IMAGE = PUZZLE_PRESET_IMAGES[0];
 
 const MascotLogo = ({ onClick, size = 76 }) => (
   <button
@@ -243,10 +304,19 @@ function compressUploadedImage(file, onDone) {
   reader.readAsDataURL(file);
 }
 
+// Tạo seed khác nhau cho mỗi phòng mới để đổi đề toàn bộ trò chơi so với phòng trước
+function generateRoomPuzzleSeed(excludeSeed = null) {
+  let nextSeed = Math.floor(100000 + Math.random() * 900000);
+  if (excludeSeed !== null && nextSeed === excludeSeed) {
+    nextSeed = (nextSeed + 7919) % 999999 + 1;
+  }
+  return nextSeed;
+}
+
 // ============================================================================
 // 4. TRÒ 1: XẾP HÌNH GHÉP MẢNH (HOÁN ĐỔI ĐỦ MẢNH ẢNH TẢI LÊN — KHÔNG KHUYẾT Ô)
 // ============================================================================
-function createShuffledJigsaw(total) {
+function createShuffledJigsaw(total, puzzleSeed = null) {
   const arr = Array.from({ length: total }, (_, i) => i);
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -256,21 +326,40 @@ function createShuffledJigsaw(total) {
   if (arr.every((v, i) => v === i) && total > 1) {
     [arr[0], arr[1]] = [arr[1], arr[0]];
   }
+  // Nếu có seed mới và lỡ trùng chuỗi cũ thì đảo thêm lần nữa
+  if (puzzleSeed !== null && total > 2 && arr[0] === puzzleSeed % total) {
+    [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
+  }
   return arr;
 }
 
-function JigsawGame({ difficulty = 'easy', customImage, onComplete, allowLocalUpload = false, onLocalImageChange }) {
+function JigsawGame({
+  difficulty = 'easy',
+  customImage,
+  puzzleSeed = 0,
+  onComplete,
+  allowLocalUpload = false,
+  onLocalImageChange,
+}) {
   const size = difficulty === 'easy' ? 3 : difficulty === 'medium' ? 4 : 5;
   const total = size * size;
-  const imgSrc = customImage || DEFAULT_PUZZLE_IMAGE;
+  const imgSrc =
+    customImage || PUZZLE_PRESET_IMAGES[Math.abs(Number(puzzleSeed) || 0) % PUZZLE_PRESET_IMAGES.length];
 
-  const [pieces, setPieces] = useState(() => createShuffledJigsaw(total));
+  const [pieces, setPieces] = useState(() => createShuffledJigsaw(total, puzzleSeed));
   const [selectedIdx, setSelectedIdx] = useState(null);
   const [moves, setMoves] = useState(0);
   const [showNumbers, setShowNumbers] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [solved, setSolved] = useState(false);
   const localUploadRef = useRef(null);
+
+  useEffect(() => {
+    setPieces(createShuffledJigsaw(total, puzzleSeed));
+    setSelectedIdx(null);
+    setMoves(0);
+    setSolved(false);
+  }, [total, puzzleSeed, customImage]);
 
   const correctCount = useMemo(
     () => pieces.filter((val, idx) => val === idx).length,
@@ -322,7 +411,7 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete, allowLocalUp
                   if (!f) return;
                   compressUploadedImage(f, (dataUrl) => {
                     onLocalImageChange?.(dataUrl);
-                    setPieces(createShuffledJigsaw(total));
+                    setPieces(createShuffledJigsaw(total, Date.now()));
                     setSelectedIdx(null);
                     setMoves(0);
                     setSolved(false);
@@ -381,7 +470,7 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete, allowLocalUp
                 key={idx}
                 type="button"
                 onClick={() => handlePieceClick(idx)}
-                className={`relative rounded-md overflow-hidden transition-all duration-150 ${
+                className={`relative rounded-md overflow-hidden transition-all duration-100 ${
                   isSelected
                     ? 'ring-3 ring-amber-400 scale-95 z-10 shadow-[0_0_14px_rgba(251,191,36,0.75)]'
                     : isRightSpot
@@ -409,12 +498,14 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete, allowLocalUp
 }
 
 // ============================================================================
-// 5. TRÒ 2: LẬT THẺ TRÍ NHỚ (LẬT CẶP THẺ GIỐNG NHAU)
+// 5. TRÒ 2: LẬT THẺ TRÍ NHỚ (TĂNG ĐỘ NHẠY PHẢN HỒI NGAY LẬP TỨC)
 // ============================================================================
 const MEMORY_ICONS = ['🐉', '🦊', '🦁', '🐼', '🐯', '🦄', '🐙', '🦅', '🐺', '🦋', '🐢', '🐬'];
 
-function generateMemoryDeck(pairCount) {
-  const chosen = MEMORY_ICONS.slice(0, pairCount);
+function generateMemoryDeck(pairCount, puzzleSeed = 0) {
+  const offset = Math.abs(Number(puzzleSeed) || 0) % MEMORY_ICONS.length;
+  const rotated = [...MEMORY_ICONS.slice(offset), ...MEMORY_ICONS.slice(0, offset)];
+  const chosen = rotated.slice(0, pairCount);
   const deck = [...chosen, ...chosen].map((icon, i) => ({
     uid: i,
     icon,
@@ -427,19 +518,44 @@ function generateMemoryDeck(pairCount) {
   return deck;
 }
 
-function MemoryGame({ difficulty = 'medium', onComplete }) {
+function MemoryGame({ difficulty = 'medium', puzzleSeed = 0, onComplete }) {
   const pairCount = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 10;
   const cols = difficulty === 'hard' ? 5 : 4;
 
-  const [cards, setCards] = useState(() => generateMemoryDeck(pairCount));
+  const [cards, setCards] = useState(() => generateMemoryDeck(pairCount, puzzleSeed));
   const [flipped, setFlipped] = useState([]);
-  const [locked, setLocked] = useState(false);
+  const [mismatchPair, setMismatchPair] = useState([]);
   const [moves, setMoves] = useState(0);
+  const mismatchTimerRef = useRef(null);
 
+  useEffect(() => {
+    if (mismatchTimerRef.current) clearTimeout(mismatchTimerRef.current);
+    setCards(generateMemoryDeck(pairCount, puzzleSeed));
+    setFlipped([]);
+    setMismatchPair([]);
+    setMoves(0);
+  }, [pairCount, puzzleSeed]);
+
+  useEffect(() => {
+    return () => {
+      if (mismatchTimerRef.current) clearTimeout(mismatchTimerRef.current);
+    };
+  }, []);
+
+  // Tăng độ nhạy: không khóa bàn chơi khi lật thẻ mới; nếu đang hiển thị cặp lệch và bấm thẻ khác thì lật ngay lập tức
   const handleFlip = (idx) => {
-    if (locked || cards[idx].matched || flipped.includes(idx)) return;
+    if (cards[idx]?.matched || flipped.includes(idx)) return;
+
     sfx.click();
-    const nextFlipped = [...flipped, idx];
+
+    let activeFlipped = flipped;
+    if (flipped.length === 2) {
+      if (mismatchTimerRef.current) clearTimeout(mismatchTimerRef.current);
+      setMismatchPair([]);
+      activeFlipped = [];
+    }
+
+    const nextFlipped = [...activeFlipped, idx];
     setFlipped(nextFlipped);
 
     if (nextFlipped.length === 2) {
@@ -452,16 +568,18 @@ function MemoryGame({ difficulty = 'medium', onComplete }) {
         );
         setCards(nextCards);
         setFlipped([]);
+        setMismatchPair([]);
         if (nextCards.every((c) => c.matched)) {
           sfx.win();
           onComplete?.();
         }
       } else {
-        setLocked(true);
-        setTimeout(() => {
-          setFlipped([]);
-          setLocked(false);
-        }, 620);
+        sfx.wrong();
+        setMismatchPair([a, b]);
+        mismatchTimerRef.current = setTimeout(() => {
+          setFlipped((prev) => (prev.includes(a) && prev.includes(b) ? [] : prev));
+          setMismatchPair([]);
+        }, 360);
       }
     }
   };
@@ -472,7 +590,7 @@ function MemoryGame({ difficulty = 'medium', onComplete }) {
     <div className="flex flex-col items-center w-full max-w-md mx-auto">
       <div className="flex items-center justify-between w-full mb-3">
         <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-          Đã ghép: {matchedPairs}/{pairCount} cặp
+          Đã ghép: {matchedPairs}/{pairCount} cặp • Nhạy cao
         </span>
         <span className="text-xs font-bold text-slate-300">Lượt lật: {moves}</span>
       </div>
@@ -483,17 +601,26 @@ function MemoryGame({ difficulty = 'medium', onComplete }) {
       >
         {cards.map((card, i) => {
           const isOpen = card.matched || flipped.includes(i);
+          const isMismatch = mismatchPair.includes(i);
           return (
             <button
               key={card.uid}
               type="button"
-              onClick={() => handleFlip(i)}
-              className={`aspect-square rounded-xl flex items-center justify-center text-2xl sm:text-3xl font-bold transition-all duration-200 ${
+              onPointerDown={() => handleFlip(i)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleFlip(i);
+                }
+              }}
+              className={`aspect-square rounded-xl flex items-center justify-center text-2xl sm:text-3xl font-bold transition-transform duration-75 touch-manipulation select-none ${
                 card.matched
                   ? 'bg-emerald-500/25 border-2 border-emerald-400 scale-95'
+                  : isMismatch
+                  ? 'bg-rose-500/25 border-2 border-rose-400 scale-100'
                   : isOpen
                   ? 'bg-white border-2 border-cyan-400 scale-105 shadow-lg'
-                  : 'bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/60 active:scale-95 text-cyan-400/50'
+                  : 'bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/60 active:scale-90 text-cyan-400/50'
               }`}
             >
               {isOpen ? card.icon : '?'}
@@ -517,9 +644,13 @@ const TUBE_COLORS = {
   C: 'bg-gradient-to-t from-cyan-600 to-teal-300',
 };
 
-function generateWaterTubes(difficulty) {
+function generateWaterTubes(difficulty, puzzleSeed = 0) {
   const colorCount = difficulty === 'easy' ? 4 : difficulty === 'medium' ? 5 : 6;
-  const keys = Object.keys(TUBE_COLORS).slice(0, colorCount);
+  const allKeys = Object.keys(TUBE_COLORS);
+  const shift = Math.abs(Number(puzzleSeed) || 0) % allKeys.length;
+  const rotatedKeys = [...allKeys.slice(shift), ...allKeys.slice(0, shift)];
+  const keys = rotatedKeys.slice(0, colorCount);
+
   const pool = [];
   keys.forEach((k) => {
     for (let i = 0; i < 4; i++) pool.push(k);
@@ -536,12 +667,20 @@ function generateWaterTubes(difficulty) {
   return tubes;
 }
 
-function WaterSortGame({ difficulty = 'easy', onComplete }) {
-  const [tubes, setTubes] = useState(() => generateWaterTubes(difficulty));
+function WaterSortGame({ difficulty = 'easy', puzzleSeed = 0, onComplete }) {
+  const [tubes, setTubes] = useState(() => generateWaterTubes(difficulty, puzzleSeed));
   const [history, setHistory] = useState([]);
   const [selected, setSelected] = useState(null);
   const [moves, setMoves] = useState(0);
   const [solved, setSolved] = useState(false);
+
+  useEffect(() => {
+    setTubes(generateWaterTubes(difficulty, puzzleSeed));
+    setHistory([]);
+    setSelected(null);
+    setMoves(0);
+    setSolved(false);
+  }, [difficulty, puzzleSeed]);
 
   const handleTubeClick = (idx) => {
     if (solved) return;
@@ -618,7 +757,7 @@ function WaterSortGame({ difficulty = 'easy', onComplete }) {
             type="button"
             onClick={() => {
               sfx.click();
-              setTubes(generateWaterTubes(difficulty));
+              setTubes(generateWaterTubes(difficulty, Date.now()));
               setHistory([]);
               setSelected(null);
               setMoves(0);
@@ -665,46 +804,105 @@ function WaterSortGame({ difficulty = 'easy', onComplete }) {
 }
 
 // ============================================================================
-// 7. TRÒ 4: TÌM LỐI THOÁT BẰNG CÁCH TRƯỢT CÁC THANH (UNBLOCK ME / RUSH HOUR 6x6)
+// 7. TRÒ 4: TÌM LỐI THOÁT BẰNG CÁCH TRƯỢT CÁC THANH (VẬT CẦN THOÁT PHONG CÁCH MỚI)
 // ============================================================================
-const UNBLOCK_LEVELS = {
+const UNBLOCK_LEVEL_VARIANTS = {
   easy: [
-    { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
-    { id: 'b1', r: 1, c: 3, len: 3, dir: 'v' },
-    { id: 'b2', r: 4, c: 2, len: 3, dir: 'h' },
-    { id: 'b3', r: 0, c: 0, len: 2, dir: 'v' },
-    { id: 'b4', r: 0, c: 2, len: 2, dir: 'h' },
-    { id: 'b5', r: 3, c: 5, len: 2, dir: 'v' },
+    [
+      { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
+      { id: 'b1', r: 1, c: 3, len: 3, dir: 'v' },
+      { id: 'b2', r: 4, c: 2, len: 3, dir: 'h' },
+      { id: 'b3', r: 0, c: 0, len: 2, dir: 'v' },
+      { id: 'b4', r: 0, c: 2, len: 2, dir: 'h' },
+      { id: 'b5', r: 3, c: 5, len: 2, dir: 'v' },
+    ],
+    [
+      { id: 'target', r: 2, c: 0, len: 2, dir: 'h', isTarget: true },
+      { id: 'b1', r: 0, c: 2, len: 2, dir: 'v' },
+      { id: 'b2', r: 2, c: 2, len: 2, dir: 'v' },
+      { id: 'b3', r: 1, c: 4, len: 3, dir: 'v' },
+      { id: 'b4', r: 4, c: 1, len: 3, dir: 'h' },
+      { id: 'b5', r: 0, c: 4, len: 2, dir: 'h' },
+    ],
   ],
   medium: [
-    { id: 'target', r: 2, c: 0, len: 2, dir: 'h', isTarget: true },
-    { id: 'b1', r: 0, c: 2, len: 3, dir: 'v' },
-    { id: 'b2', r: 3, c: 1, len: 2, dir: 'h' },
-    { id: 'b3', r: 3, c: 0, len: 2, dir: 'v' },
-    { id: 'b4', r: 1, c: 4, len: 2, dir: 'v' },
-    { id: 'b5', r: 0, c: 3, len: 2, dir: 'h' },
-    { id: 'b6', r: 5, c: 2, len: 3, dir: 'h' },
-    { id: 'b7', r: 4, c: 5, len: 2, dir: 'v' },
+    [
+      { id: 'target', r: 2, c: 0, len: 2, dir: 'h', isTarget: true },
+      { id: 'b1', r: 0, c: 2, len: 3, dir: 'v' },
+      { id: 'b2', r: 3, c: 1, len: 2, dir: 'h' },
+      { id: 'b3', r: 3, c: 0, len: 2, dir: 'v' },
+      { id: 'b4', r: 1, c: 4, len: 2, dir: 'v' },
+      { id: 'b5', r: 0, c: 3, len: 2, dir: 'h' },
+      { id: 'b6', r: 5, c: 2, len: 3, dir: 'h' },
+      { id: 'b7', r: 4, c: 5, len: 2, dir: 'v' },
+    ],
+    [
+      { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
+      { id: 'b1', r: 0, c: 0, len: 3, dir: 'v' },
+      { id: 'b2', r: 0, c: 1, len: 2, dir: 'h' },
+      { id: 'b3', r: 1, c: 3, len: 3, dir: 'v' },
+      { id: 'b4', r: 3, c: 0, len: 2, dir: 'h' },
+      { id: 'b5', r: 4, c: 2, len: 2, dir: 'h' },
+      { id: 'b6', r: 2, c: 5, len: 2, dir: 'v' },
+    ],
   ],
   hard: [
-    { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
-    { id: 'b1', r: 1, c: 0, len: 3, dir: 'v' },
-    { id: 'b2', r: 0, c: 1, len: 2, dir: 'h' },
-    { id: 'b3', r: 0, c: 3, len: 3, dir: 'v' },
-    { id: 'b4', r: 1, c: 5, len: 2, dir: 'v' },
-    { id: 'b5', r: 3, c: 2, len: 2, dir: 'h' },
-    { id: 'b6', r: 3, c: 4, len: 2, dir: 'v' },
-    { id: 'b7', r: 5, c: 2, len: 3, dir: 'h' },
-    { id: 'b8', r: 4, c: 0, len: 2, dir: 'h' },
-    { id: 'b9', r: 0, c: 4, len: 2, dir: 'h' },
+    [
+      { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
+      { id: 'b1', r: 1, c: 0, len: 3, dir: 'v' },
+      { id: 'b2', r: 0, c: 1, len: 2, dir: 'h' },
+      { id: 'b3', r: 0, c: 3, len: 3, dir: 'v' },
+      { id: 'b4', r: 1, c: 5, len: 2, dir: 'v' },
+      { id: 'b5', r: 3, c: 2, len: 2, dir: 'h' },
+      { id: 'b6', r: 3, c: 4, len: 2, dir: 'v' },
+      { id: 'b7', r: 5, c: 2, len: 3, dir: 'h' },
+      { id: 'b8', r: 4, c: 0, len: 2, dir: 'h' },
+      { id: 'b9', r: 0, c: 4, len: 2, dir: 'h' },
+    ],
+    [
+      { id: 'target', r: 2, c: 0, len: 2, dir: 'h', isTarget: true },
+      { id: 'b1', r: 0, c: 2, len: 3, dir: 'v' },
+      { id: 'b2', r: 1, c: 3, len: 2, dir: 'h' },
+      { id: 'b3', r: 2, c: 3, len: 2, dir: 'v' },
+      { id: 'b4', r: 3, c: 1, len: 2, dir: 'h' },
+      { id: 'b5', r: 4, c: 0, len: 2, dir: 'v' },
+      { id: 'b6', r: 4, c: 2, len: 2, dir: 'h' },
+      { id: 'b7', r: 1, c: 5, len: 3, dir: 'v' },
+      { id: 'b8', r: 5, c: 3, len: 3, dir: 'h' },
+    ],
   ],
 };
 
-function UnblockSlidingGame({ difficulty = 'medium', onComplete }) {
-  const initialBlocks = useMemo(
-    () => (UNBLOCK_LEVELS[difficulty] || UNBLOCK_LEVELS.medium).map((b) => ({ ...b })),
-    [difficulty]
-  );
+// Ảnh phong cách mới cho vật cần thoát (Siêu xe / Phi thuyền / Chiến xa neon)
+const ESCAPE_VEHICLE_ART = `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+    <defs>
+      <linearGradient id="hull" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffedd5"/>
+        <stop offset="35%" stop-color="#fb7185"/>
+        <stop offset="100%" stop-color="#be123c"/>
+      </linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#67e8f9"/>
+        <stop offset="100%" stop-color="#0284c7"/>
+      </linearGradient>
+    </defs>
+    <path d="M18 32 L185 24 L226 52 L226 68 L185 96 L18 88 L8 60 Z" fill="url(#hull)" stroke="#fde047" stroke-width="4"/>
+    <path d="M56 38 L156 34 L176 60 L156 86 L56 82 L44 60 Z" fill="url(#glass)" stroke="#fef08a" stroke-width="2.5"/>
+    <path d="M68 46 L142 43 L152 54 L66 56 Z" fill="#ffffff" opacity="0.45"/>
+    <polygon points="204,40 222,52 204,58" fill="#fef08a"/>
+    <polygon points="204,62 222,68 204,80" fill="#fef08a"/>
+    <circle cx="95" cy="60" r="10" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3"/>
+    <circle cx="95" cy="60" r="4" fill="#fde047"/>
+  </svg>`
+)}`;
+
+function UnblockSlidingGame({ difficulty = 'medium', puzzleSeed = 0, onComplete }) {
+  const initialBlocks = useMemo(() => {
+    const variants = UNBLOCK_LEVEL_VARIANTS[difficulty] || UNBLOCK_LEVEL_VARIANTS.medium;
+    const chosen = variants[Math.abs(Number(puzzleSeed) || 0) % variants.length];
+    return chosen.map((b) => ({ ...b }));
+  }, [difficulty, puzzleSeed]);
 
   const [blocks, setBlocks] = useState(initialBlocks);
   const [history, setHistory] = useState([]);
@@ -715,7 +913,14 @@ function UnblockSlidingGame({ difficulty = 'medium', onComplete }) {
   const dragRef = useRef(null);
   const [dragOffset, setDragOffset] = useState({ id: null, px: 0 });
 
-  // Tính giới hạn có thể trượt (minDelta, maxDelta theo số ô) của 1 thanh
+  useEffect(() => {
+    setBlocks(initialBlocks.map((b) => ({ ...b })));
+    setHistory([]);
+    setMoves(0);
+    setSolved(false);
+    setDragOffset({ id: null, px: 0 });
+  }, [initialBlocks]);
+
   const getSlideLimits = useCallback((block, allBlocks) => {
     const occ = Array.from({ length: 6 }, () => Array(6).fill(false));
     allBlocks.forEach((b) => {
@@ -844,14 +1049,13 @@ function UnblockSlidingGame({ difficulty = 'medium', onComplete }) {
       </div>
 
       <p className="text-[11px] text-slate-400 mb-3 text-center">
-        Kéo trượt các thanh gỗ ngang/dọc để đưa <strong className="text-rose-400">khối Đỏ</strong> ra cửa thoát bên phải!
+        Kéo trượt các thanh chắn để đưa <strong className="text-rose-400">Phi Cơ Đỏ</strong> lao qua cổng thoát bên phải!
       </p>
 
       {/* Khung bảng 6x6 kèm Cửa thoát ở hàng 3 bên phải */}
-      <div className="relative p-2.5 bg-amber-950/90 rounded-2xl border-4 border-amber-700/80 shadow-2xl">
-        {/* Cửa thoát (Exit Gate) ngay hàng 2 (index 2) phía bên phải */}
+      <div className="relative p-2.5 bg-slate-900 rounded-2xl border-4 border-cyan-500/40 shadow-2xl">
         <div
-          className="absolute -right-3 flex items-center justify-center bg-emerald-500 text-slate-950 font-black text-[10px] px-1 py-2 rounded-r-lg shadow-lg z-20"
+          className="absolute -right-3 flex items-center justify-center bg-emerald-400 text-slate-950 font-black text-[10px] px-1 py-2 rounded-r-lg shadow-lg z-20"
           style={{ top: 'calc(10px + 33.333% + 4px)', height: 'calc(16.666% - 8px)' }}
         >
           RA
@@ -870,7 +1074,7 @@ function UnblockSlidingGame({ difficulty = 'medium', onComplete }) {
               <div
                 key={i}
                 className={`border border-slate-800/60 ${
-                  Math.floor(i / 6) === 2 ? 'bg-rose-500/[0.06]' : ''
+                  Math.floor(i / 6) === 2 ? 'bg-rose-500/[0.08]' : ''
                 }`}
               />
             ))}
@@ -898,28 +1102,33 @@ function UnblockSlidingGame({ difficulty = 'medium', onComplete }) {
                   transform: `translate3d(${tx}px, ${ty}px, 0)`,
                 }}
                 className={`absolute p-1 ${
-                  isDragging ? 'z-30' : 'z-10 transition-all duration-150'
+                  isDragging ? 'z-30' : 'z-10 transition-all duration-100'
                 }`}
               >
-                <div
-                  className={`w-full h-full rounded-xl border-2 flex items-center justify-center font-black shadow-md cursor-grab active:cursor-grabbing ${
-                    b.isTarget
-                      ? 'bg-gradient-to-r from-rose-600 via-red-500 to-orange-500 border-amber-300 text-white shadow-[0_0_16px_rgba(244,63,94,0.6)]'
-                      : b.dir === 'h'
-                      ? 'bg-gradient-to-r from-amber-600 to-amber-500 border-amber-300/60 text-amber-950/70'
-                      : 'bg-gradient-to-b from-amber-700 to-amber-600 border-amber-400/50 text-amber-950/70'
-                  }`}
-                >
-                  {b.isTarget ? (
-                    <span className="flex items-center gap-1 text-xs tracking-wider">
-                      THOÁT <ArrowRight className="w-4 h-4" />
-                    </span>
-                  ) : b.dir === 'h' ? (
-                    <span className="text-xs opacity-60">↔</span>
-                  ) : (
-                    <span className="text-xs opacity-60">↕</span>
-                  )}
-                </div>
+                {b.isTarget ? (
+                  <div className="relative w-full h-full rounded-xl bg-gradient-to-r from-rose-950 via-rose-900/90 to-amber-950/90 border-2 border-amber-300 flex items-center justify-center overflow-hidden shadow-[0_0_18px_rgba(244,63,94,0.75)] cursor-grab active:cursor-grabbing">
+                    <img
+                      src={ESCAPE_VEHICLE_ART}
+                      alt="Vật cần thoát"
+                      draggable={false}
+                      className="w-full h-full object-contain px-1 pointer-events-none select-none"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className={`w-full h-full rounded-xl border-2 flex items-center justify-center font-black shadow-md cursor-grab active:cursor-grabbing ${
+                      b.dir === 'h'
+                        ? 'bg-gradient-to-r from-amber-600 to-amber-500 border-amber-300/60 text-amber-950/70'
+                        : 'bg-gradient-to-b from-amber-700 to-amber-600 border-amber-400/50 text-amber-950/70'
+                    }`}
+                  >
+                    {b.dir === 'h' ? (
+                      <span className="text-xs opacity-60">↔</span>
+                    ) : (
+                      <span className="text-xs opacity-60">↕</span>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -947,12 +1156,15 @@ const POKEMON_TILES = [
   { id: 'lapras', emoji: '❄️', label: 'Lapr', bg: 'from-cyan-300 to-sky-500 text-slate-950 border-cyan-100' },
 ];
 
-function createPikachuGrid(rows, cols) {
+function createPikachuGrid(rows, cols, puzzleSeed = 0) {
   const total = rows * cols;
   const pairs = total / 2;
+  const shift = Math.abs(Number(puzzleSeed) || 0) % POKEMON_TILES.length;
+  const rotatedTiles = [...POKEMON_TILES.slice(shift), ...POKEMON_TILES.slice(0, shift)];
+
   const pool = [];
   for (let i = 0; i < pairs; i++) {
-    const poke = POKEMON_TILES[i % POKEMON_TILES.length];
+    const poke = rotatedTiles[i % rotatedTiles.length];
     pool.push(poke, poke);
   }
   for (let i = pool.length - 1; i > 0; i--) {
@@ -969,7 +1181,6 @@ function createPikachuGrid(rows, cols) {
   return grid;
 }
 
-// Tìm đường nối Pikachu <= 2 góc rẽ (3 đoạn thẳng) và trả về tọa độ đường nối
 function findPikachuPath(grid, r1, c1, r2, c2) {
   if (r1 === r2 && c1 === c2) return null;
   if (!grid[r1][c1] || !grid[r2][c2] || grid[r1][c1].id !== grid[r2][c2].id) return null;
@@ -1008,15 +1219,23 @@ function findPikachuPath(grid, r1, c1, r2, c2) {
   return null;
 }
 
-function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
+function PokemonLinkGame({ difficulty = 'easy', puzzleSeed = 0, onComplete }) {
   const rows = difficulty === 'easy' ? 4 : difficulty === 'medium' ? 5 : 6;
   const cols = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 6 : 8;
 
-  const [grid, setGrid] = useState(() => createPikachuGrid(rows, cols));
+  const [grid, setGrid] = useState(() => createPikachuGrid(rows, cols, puzzleSeed));
   const [selected, setSelected] = useState(null);
   const [hintPair, setHintPair] = useState([]);
   const [flashPath, setFlashPath] = useState(null);
   const [solved, setSolved] = useState(false);
+
+  useEffect(() => {
+    setGrid(createPikachuGrid(rows, cols, puzzleSeed));
+    setSelected(null);
+    setHintPair([]);
+    setFlashPath(null);
+    setSolved(false);
+  }, [rows, cols, puzzleSeed]);
 
   const remaining = useMemo(() => {
     let count = 0;
@@ -1130,7 +1349,6 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
         </div>
       </div>
 
-      {/* Bảng Pikachu có viền biên ẩn để vẽ tia sét nối vòng qua ngoài */}
       <div className="relative w-full bg-slate-950 p-2 rounded-2xl border-2 border-slate-700">
         <div
           className="grid gap-1"
@@ -1168,7 +1386,6 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
           )}
         </div>
 
-        {/* Lớp SVG vẽ tia sét nối giữa 2 ô Pokémon */}
         {flashPath && (
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none z-20 p-2"
@@ -1222,13 +1439,22 @@ function generateFleet7x7(difficulty) {
   return { grid, ships };
 }
 
-function BattleshipGame({ difficulty = 'medium', onComplete }) {
-  const [{ grid, ships }] = useState(() => generateFleet7x7(difficulty));
+function BattleshipGame({ difficulty = 'medium', puzzleSeed = 0, onComplete }) {
+  const [{ grid, ships }, setFleet] = useState(() => generateFleet7x7(difficulty));
   const [shots, setShots] = useState({});
   const [radarLeft, setRadarLeft] = useState(1);
   const [radarMode, setRadarMode] = useState(false);
   const [radarHints, setRadarHints] = useState([]);
   const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    setFleet(generateFleet7x7(difficulty));
+    setShots({});
+    setRadarLeft(1);
+    setRadarMode(false);
+    setRadarHints([]);
+    setFinished(false);
+  }, [difficulty, puzzleSeed]);
 
   const totalShipCells = useMemo(() => ships.reduce((s, sh) => s + sh.size, 0), [ships]);
   const hitCount = useMemo(() => Object.values(shots).filter((v) => v === 'hit').length, [shots]);
@@ -1352,6 +1578,7 @@ export default function App() {
   const [hostName, setHostName] = useState('Huynh Đệ 01');
   const [hostJoinsPlay, setHostJoinsPlay] = useState(true);
   const [tournamentMode, setTournamentMode] = useState('total_time');
+  const [lastPuzzleSeed, setLastPuzzleSeed] = useState(() => generateRoomPuzzleSeed());
   const [roundConfigs, setRoundConfigs] = useState(() =>
     GAME_CATALOG.slice(0, 5).map((g) => ({
       id: g.id,
@@ -1465,6 +1692,7 @@ export default function App() {
 
   const currentRoundIdx = roomData?.currentRoundIndex ?? 0;
   const activeRoundCfg = roomData?.rounds?.[currentRoundIdx] || roundConfigs[0];
+  const activePuzzleSeed = roomData?.puzzleSeed ?? lastPuzzleSeed;
 
   useEffect(() => {
     if (view === 'playing' && activeRoundCfg) {
@@ -1472,7 +1700,7 @@ export default function App() {
       setTimeLeft(activeRoundCfg.duration || 180);
       setElapsedInRound(0);
     }
-  }, [view, currentRoundIdx, activeRoundCfg]);
+  }, [view, currentRoundIdx, activeRoundCfg, activePuzzleSeed]);
 
   useEffect(() => {
     if (view !== 'playing' || roundDone) return;
@@ -1560,6 +1788,9 @@ export default function App() {
     try {
       const activeUser = await ensureSignedIn();
       const pin = String(Math.floor(100000 + Math.random() * 900000));
+      // Đổi seed mới hoàn toàn cho phòng sau, khác với phòng trước
+      const nextSeed = generateRoomPuzzleSeed(lastPuzzleSeed);
+
       await setDoc(getRoomDocRef(pin), {
         pin,
         hostId: activeUser.uid,
@@ -1568,6 +1799,7 @@ export default function App() {
         mode: tournamentMode,
         status: 'lobby',
         rounds: roundConfigs,
+        puzzleSeed: nextSeed,
         currentRoundIndex: 0,
         createdAt: Date.now(),
       });
@@ -1583,11 +1815,12 @@ export default function App() {
         });
       }
 
+      setLastPuzzleSeed(nextSeed);
       setIsHost(true);
       setRoomPin(pin);
       setView('lobby');
       sfx.win();
-      showToast(`Đã tạo phòng ${pin} thành công!`);
+      showToast(`Đã tạo phòng ${pin} với bộ đề mới!`);
     } catch (err) {
       console.error('Create room error:', err);
       const code = err?.code || '';
@@ -1687,7 +1920,8 @@ export default function App() {
     }
   };
 
-  const handleLeaveRoom = async () => {
+  // Hủy / rời khỏi phòng chơi để trở về trang chính nhanh chóng
+  const handleCancelToHome = async () => {
     sfx.click();
     if (db && roomPin && user) {
       try {
@@ -1700,7 +1934,9 @@ export default function App() {
     setRoomPin('');
     setRoomData(null);
     setIsHost(false);
+    setRoundDone(false);
     setView('home');
+    showToast('Đã hủy và trở về trang chính.');
   };
 
   const copyInviteLink = () => {
@@ -1714,9 +1950,9 @@ export default function App() {
     });
   };
 
-  const renderGameBoard = (cfg, onDone, isPractice = false) => {
+  const renderGameBoard = (cfg, onDone, isPractice = false, seedValue = 0) => {
     if (!cfg) return null;
-    const key = `${cfg.id}-${currentRoundIdx}-${cfg.difficulty}`;
+    const key = `${cfg.id}-${currentRoundIdx}-${cfg.difficulty}-${seedValue}`;
     switch (cfg.id) {
       case 'jigsaw':
         return (
@@ -1724,6 +1960,7 @@ export default function App() {
             key={key}
             difficulty={cfg.difficulty}
             customImage={cfg.customImage}
+            puzzleSeed={seedValue}
             onComplete={onDone}
             allowLocalUpload={isPractice}
             onLocalImageChange={(img) =>
@@ -1732,15 +1969,15 @@ export default function App() {
           />
         );
       case 'memory':
-        return <MemoryGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
+        return <MemoryGame key={key} difficulty={cfg.difficulty} puzzleSeed={seedValue} onComplete={onDone} />;
       case 'water_sort':
-        return <WaterSortGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
+        return <WaterSortGame key={key} difficulty={cfg.difficulty} puzzleSeed={seedValue} onComplete={onDone} />;
       case 'unblock':
-        return <UnblockSlidingGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
+        return <UnblockSlidingGame key={key} difficulty={cfg.difficulty} puzzleSeed={seedValue} onComplete={onDone} />;
       case 'pokemon_link':
-        return <PokemonLinkGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
+        return <PokemonLinkGame key={key} difficulty={cfg.difficulty} puzzleSeed={seedValue} onComplete={onDone} />;
       case 'battleship':
-        return <BattleshipGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
+        return <BattleshipGame key={key} difficulty={cfg.difficulty} puzzleSeed={seedValue} onComplete={onDone} />;
       default:
         return null;
     }
@@ -2146,17 +2383,26 @@ export default function App() {
       {view === 'lobby' && (
         <main className="flex-1 flex flex-col items-center justify-center p-4">
           <div className="w-full max-w-xl rounded-3xl bg-[#0a1324] border border-cyan-500/30 p-6 text-center shadow-2xl">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-2 mb-3">
               <span className="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-extrabold border border-cyan-500/30">
                 {roomData?.mode === 'elimination' ? 'Loại trực tiếp' : 'Tổng thời gian'}
               </span>
-              <button
-                type="button"
-                onClick={handleLeaveRoom}
-                className="flex items-center gap-1 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold border border-rose-500/30 hover:bg-rose-500/25"
-              >
-                <LogOut className="w-3.5 h-3.5" /> Thoát phòng
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCancelToHome}
+                  className="flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold border border-amber-500/30 hover:bg-amber-500/25"
+                >
+                  <Home className="w-3.5 h-3.5" /> Hủy / Trang chính
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLeaveRoom}
+                  className="flex items-center gap-1 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold border border-rose-500/30 hover:bg-rose-500/25"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Thoát phòng
+                </button>
+              </div>
             </div>
 
             <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">MÃ PIN PHÒNG</p>
@@ -2233,10 +2479,17 @@ export default function App() {
                 <h2 className="text-lg sm:text-xl font-black text-white">{activeRoundCfg.title}</h2>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 font-black text-sm">
                   <Clock className="w-4 h-4" /> {formatSeconds(timeLeft)}
                 </span>
+                <button
+                  type="button"
+                  onClick={handleCancelToHome}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs"
+                >
+                  <Home className="w-3.5 h-3.5" /> Hủy về trang chính
+                </button>
                 {isHost && (
                   <button
                     type="button"
@@ -2250,7 +2503,7 @@ export default function App() {
             </div>
 
             {!roundDone ? (
-              renderGameBoard(activeRoundCfg, handleCompleteOnlineRound, false)
+              renderGameBoard(activeRoundCfg, handleCompleteOnlineRound, false, activePuzzleSeed)
             ) : (
               <div className="py-10 text-center">
                 <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-3" />
@@ -2357,7 +2610,7 @@ export default function App() {
             </div>
 
             {!practiceDone ? (
-              renderGameBoard(practiceConfig, () => setPracticeDone(true), true)
+              renderGameBoard(practiceConfig, () => setPracticeDone(true), true, lastPuzzleSeed)
             ) : (
               <div className="py-10 text-center">
                 <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-2" />
@@ -2420,7 +2673,7 @@ export default function App() {
             </form>
           </div>
         </div>
-      )}
+      )}     
     </div>
   );
 }
