@@ -34,9 +34,6 @@ import {
   Upload,
   ChevronUp,
   ChevronDown,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
   Eye,
   Sparkles,
 } from 'lucide-react';
@@ -119,7 +116,7 @@ class SoundEngine {
   }
 
   click() { this._tone(580, 'sine', 0.05, 0.08, 0, 740); }
-  slide() { this._tone(280, 'triangle', 0.06, 0.08, 0, 360); }
+  slide() { this._tone(260, 'triangle', 0.07, 0.09, 0, 350); }
   pour() { this._tone(340, 'sine', 0.18, 0.1, 0, 560); }
   wrong() { this._tone(210, 'sawtooth', 0.12, 0.09, 0, 140); }
   splash() { this._tone(220, 'sine', 0.18, 0.08, 0.02, 95); }
@@ -163,34 +160,34 @@ const GAME_CATALOG = [
   { id: 'jigsaw', title: 'Xếp Hình Ghép Mảnh', defaultDiff: 'easy', defaultDuration: 240, hasUpload: true },
   { id: 'memory', title: 'Lật Thẻ Trí Nhớ', defaultDiff: 'medium', defaultDuration: 180 },
   { id: 'water_sort', title: 'Đổ Ống Màu', defaultDiff: 'easy', defaultDuration: 240 },
-  { id: 'maze', title: 'Tìm Lối Thoát', defaultDiff: 'medium', defaultDuration: 180 },
+  { id: 'unblock', title: 'Tìm Lối Thoát', defaultDiff: 'medium', defaultDuration: 180 },
   { id: 'pokemon_link', title: 'Nối Hình Pokémon', defaultDiff: 'easy', defaultDuration: 240 },
   { id: 'battleship', title: 'Hải Chiến 1v1', defaultDiff: 'medium', defaultDuration: 180 },
 ];
 
 const DIFF_LABELS = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
 
-// Ảnh mặc định dạng SVG DataURL cho game Xếp Hình Ghép Mảnh
+// Ảnh mặc định SVG sắc nét nếu Chủ phòng chưa tải ảnh riêng
 const DEFAULT_PUZZLE_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0ea5e9"/>
-        <stop offset="60%" stop-color="#38bdf8"/>
+        <stop offset="0%" stop-color="#0284c7"/>
+        <stop offset="58%" stop-color="#38bdf8"/>
         <stop offset="100%" stop-color="#fde68a"/>
       </linearGradient>
     </defs>
     <rect width="400" height="400" fill="url(#sky)"/>
-    <circle cx="315" cy="85" r="44" fill="#fde047"/>
-    <path d="M0 280 L110 155 L215 265 L315 170 L400 260 L400 400 L0 400 Z" fill="#0f766e"/>
-    <path d="M0 315 Q110 260 220 315 T400 305 L400 400 L0 400 Z" fill="#10b981"/>
-    <rect x="155" y="235" width="90" height="80" rx="8" fill="#fef3c7"/>
-    <polygon points="140,240 200,185 260,240" fill="#ef4444"/>
-    <rect x="186" y="275" width="28" height="40" rx="4" fill="#78350f"/>
-    <circle cx="85" cy="95" r="24" fill="#ffffff" opacity="0.9"/>
-    <circle cx="110" cy="95" r="28" fill="#ffffff" opacity="0.9"/>
-    <circle cx="135" cy="98" r="20" fill="#ffffff" opacity="0.9"/>
-    <text x="200" y="370" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#ffffff">HUYNH DE TRANH TAI</text>
+    <circle cx="315" cy="82" r="42" fill="#fde047"/>
+    <path d="M0 280 L105 150 L210 265 L315 165 L400 255 L400 400 L0 400 Z" fill="#0f766e"/>
+    <path d="M0 318 Q110 262 220 318 T400 308 L400 400 L0 400 Z" fill="#10b981"/>
+    <rect x="150" y="230" width="100" height="84" rx="8" fill="#fef3c7"/>
+    <polygon points="135,235 200,178 265,235" fill="#ef4444"/>
+    <rect x="184" y="274" width="32" height="40" rx="4" fill="#78350f"/>
+    <circle cx="82" cy="95" r="24" fill="#ffffff" opacity="0.92"/>
+    <circle cx="108" cy="95" r="28" fill="#ffffff" opacity="0.92"/>
+    <circle cx="134" cy="98" r="20" fill="#ffffff" opacity="0.92"/>
+    <text x="200" y="372" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#ffffff">HUYNH DE TRANH TAI</text>
   </svg>`
 )}`;
 
@@ -225,60 +222,81 @@ const formatSeconds = (sec) => {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 };
 
-// ============================================================================
-// 4. GAME 1: XẾP HÌNH GHÉP MẢNH (JIGSAW / SLIDING IMAGE PUZZLE)
-// ============================================================================
-function createSolvableSlidingBoard(size, steps) {
-  const total = size * size;
-  const board = Array.from({ length: total }, (_, i) => (i + 1) % total);
-  let emptyIdx = total - 1;
-  let prevEmpty = -1;
-  for (let s = 0; s < steps; s++) {
-    const r = Math.floor(emptyIdx / size);
-    const c = emptyIdx % size;
-    const neighbors = [];
-    if (r > 0) neighbors.push(emptyIdx - size);
-    if (r < size - 1) neighbors.push(emptyIdx + size);
-    if (c > 0) neighbors.push(emptyIdx - 1);
-    if (c < size - 1) neighbors.push(emptyIdx + 1);
-    const valid = neighbors.filter((n) => n !== prevEmpty);
-    const pick = valid[Math.floor(Math.random() * valid.length)];
-    [board[emptyIdx], board[pick]] = [board[pick], board[emptyIdx]];
-    prevEmpty = emptyIdx;
-    emptyIdx = pick;
-  }
-  return board;
+// Hàm nén ảnh tải lên để chạy mượt và lưu gọn trong Firestore
+function compressUploadedImage(file, onDone) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxDim = 480;
+      const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      onDone(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
-function JigsawGame({ difficulty = 'easy', customImage, onComplete }) {
-  const size = difficulty === 'easy' ? 3 : 4;
-  const shuffleSteps = difficulty === 'easy' ? 30 : difficulty === 'medium' ? 55 : 90;
+// ============================================================================
+// 4. TRÒ 1: XẾP HÌNH GHÉP MẢNH (HOÁN ĐỔI ĐỦ MẢNH ẢNH TẢI LÊN — KHÔNG KHUYẾT Ô)
+// ============================================================================
+function createShuffledJigsaw(total) {
+  const arr = Array.from({ length: total }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  // Đảm bảo không bị xếp đúng sẵn ngay từ đầu
+  if (arr.every((v, i) => v === i) && total > 1) {
+    [arr[0], arr[1]] = [arr[1], arr[0]];
+  }
+  return arr;
+}
+
+function JigsawGame({ difficulty = 'easy', customImage, onComplete, allowLocalUpload = false, onLocalImageChange }) {
+  const size = difficulty === 'easy' ? 3 : difficulty === 'medium' ? 4 : 5;
+  const total = size * size;
   const imgSrc = customImage || DEFAULT_PUZZLE_IMAGE;
 
-  const [board, setBoard] = useState(() => createSolvableSlidingBoard(size, shuffleSteps));
+  const [pieces, setPieces] = useState(() => createShuffledJigsaw(total));
+  const [selectedIdx, setSelectedIdx] = useState(null);
   const [moves, setMoves] = useState(0);
-  const [showNumbers, setShowNumbers] = useState(true);
+  const [showNumbers, setShowNumbers] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [solved, setSolved] = useState(false);
+  const localUploadRef = useRef(null);
 
-  const handleTileClick = (idx) => {
+  const correctCount = useMemo(
+    () => pieces.filter((val, idx) => val === idx).length,
+    [pieces]
+  );
+
+  const handlePieceClick = (idx) => {
     if (solved) return;
-    const emptyIdx = board.indexOf(0);
-    const r1 = Math.floor(idx / size);
-    const c1 = idx % size;
-    const r2 = Math.floor(emptyIdx / size);
-    const c2 = emptyIdx % size;
-    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    if (selectedIdx === null) {
+      sfx.click();
+      setSelectedIdx(idx);
+      return;
+    }
+    if (selectedIdx === idx) {
+      setSelectedIdx(null);
+      return;
+    }
 
     sfx.slide();
-    const next = [...board];
-    [next[idx], next[emptyIdx]] = [next[emptyIdx], next[idx]];
-    setBoard(next);
-    const nextMoves = moves + 1;
-    setMoves(nextMoves);
+    const next = [...pieces];
+    [next[selectedIdx], next[idx]] = [next[idx], next[selectedIdx]];
+    setPieces(next);
+    setSelectedIdx(null);
+    setMoves((m) => m + 1);
 
-    const isDone = next.every((val, i) => val === (i + 1) % (size * size));
-    if (isDone) {
+    if (next.every((val, i) => val === i)) {
       setSolved(true);
       sfx.win();
       onComplete?.();
@@ -289,9 +307,37 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete }) {
     <div className="flex flex-col items-center w-full max-w-md mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-2 w-full mb-3">
         <span className="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-          Lưới {size}x{size} • Bước: {moves}
+          Đúng: {correctCount}/{total} mảnh • Đổi: {moves}
         </span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {allowLocalUpload && (
+            <>
+              <input
+                ref={localUploadRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  compressUploadedImage(f, (dataUrl) => {
+                    onLocalImageChange?.(dataUrl);
+                    setPieces(createShuffledJigsaw(total));
+                    setSelectedIdx(null);
+                    setMoves(0);
+                    setSolved(false);
+                  });
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => localUploadRef.current?.click()}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-500/40"
+              >
+                <Upload className="w-3.5 h-3.5" /> Tải ảnh
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setShowNumbers((v) => !v)}
@@ -309,33 +355,38 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete }) {
         </div>
       </div>
 
+      <p className="text-[11px] text-slate-400 mb-2">
+        Chạm vào 2 mảnh ảnh bất kỳ để hoán đổi vị trí cho nhau
+      </p>
+
       {showPreview ? (
-        <div className="w-full max-w-[320px] aspect-square rounded-2xl overflow-hidden border-2 border-cyan-400 shadow-lg mb-2">
+        <div className="w-full max-w-[350px] aspect-square rounded-2xl overflow-hidden border-2 border-cyan-400 shadow-lg">
           <img src={imgSrc} alt="Ảnh gốc" className="w-full h-full object-cover" />
         </div>
       ) : (
         <div
-          className="grid gap-1 w-full max-w-[340px] aspect-square bg-slate-950 p-2 rounded-2xl border-2 border-slate-700 shadow-xl"
+          className="grid gap-1 w-full max-w-[350px] aspect-square bg-slate-950 p-2 rounded-2xl border-2 border-slate-700 shadow-xl"
           style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
         >
-          {board.map((val, idx) => {
-            if (val === 0) {
-              return <div key={idx} className="rounded-lg bg-slate-900/60 border border-dashed border-slate-700" />;
-            }
-            const origIdx = val - 1;
+          {pieces.map((origIdx, idx) => {
             const origRow = Math.floor(origIdx / size);
             const origCol = origIdx % size;
             const posX = size > 1 ? (origCol / (size - 1)) * 100 : 0;
             const posY = size > 1 ? (origRow / (size - 1)) * 100 : 0;
-            const isRightSpot = val === idx + 1;
+            const isSelected = selectedIdx === idx;
+            const isRightSpot = origIdx === idx;
 
             return (
               <button
                 key={idx}
                 type="button"
-                onClick={() => handleTileClick(idx)}
-                className={`relative rounded-lg overflow-hidden border transition-transform active:scale-95 ${
-                  isRightSpot ? 'border-emerald-400' : 'border-slate-600 hover:border-cyan-400'
+                onClick={() => handlePieceClick(idx)}
+                className={`relative rounded-md overflow-hidden transition-all duration-150 ${
+                  isSelected
+                    ? 'ring-3 ring-amber-400 scale-95 z-10 shadow-[0_0_14px_rgba(251,191,36,0.75)]'
+                    : isRightSpot
+                    ? 'ring-2 ring-emerald-400/80'
+                    : 'ring-1 ring-slate-600/80 hover:ring-cyan-400'
                 }`}
                 style={{
                   backgroundImage: `url("${imgSrc}")`,
@@ -345,7 +396,7 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete }) {
               >
                 {showNumbers && (
                   <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-950/75 text-white text-[10px] font-black">
-                    {val}
+                    {origIdx + 1}
                   </span>
                 )}
               </button>
@@ -358,7 +409,7 @@ function JigsawGame({ difficulty = 'easy', customImage, onComplete }) {
 }
 
 // ============================================================================
-// 5. GAME 2: LẬT THẺ TRÍ NHỚ (MEMORY CARD FLIP)
+// 5. TRÒ 2: LẬT THẺ TRÍ NHỚ (LẬT CẶP THẺ GIỐNG NHAU)
 // ============================================================================
 const MEMORY_ICONS = ['🐉', '🦊', '🦁', '🐼', '🐯', '🦄', '🐙', '🦅', '🐺', '🦋', '🐢', '🐬'];
 
@@ -410,7 +461,7 @@ function MemoryGame({ difficulty = 'medium', onComplete }) {
         setTimeout(() => {
           setFlipped([]);
           setLocked(false);
-        }, 650);
+        }, 620);
       }
     }
   };
@@ -455,7 +506,7 @@ function MemoryGame({ difficulty = 'medium', onComplete }) {
 }
 
 // ============================================================================
-// 6. GAME 3: ĐỔ ỐNG MÀU (WATER SORT PUZZLE)
+// 6. TRÒ 3: ĐỔ ỐNG MÀU (WATER SORT PUZZLE)
 // ============================================================================
 const TUBE_COLORS = {
   R: 'bg-gradient-to-t from-red-600 to-rose-400',
@@ -614,154 +665,300 @@ function WaterSortGame({ difficulty = 'easy', onComplete }) {
 }
 
 // ============================================================================
-// 7. GAME 4: TÌM LỐI THOÁT (MAZE ESCAPE)
+// 7. TRÒ 4: TÌM LỐI THOÁT BẰNG CÁCH TRƯỢT CÁC THANH (UNBLOCK ME / RUSH HOUR 6x6)
 // ============================================================================
-function generateMaze(size) {
-  const grid = Array.from({ length: size }, () => Array(size).fill(1)); // 1 = tường, 0 = đường
-  const dirs = [
-    [-2, 0],
-    [2, 0],
-    [0, -2],
-    [0, 2],
-  ];
-  const carve = (r, c) => {
-    grid[r][c] = 0;
-    const shuffled = [...dirs].sort(() => Math.random() - 0.5);
-    for (const [dr, dc] of shuffled) {
-      const nr = r + dr;
-      const nc = c + dc;
-      if (nr > 0 && nr < size - 1 && nc > 0 && nc < size - 1 && grid[nr][nc] === 1) {
-        grid[r + dr / 2][c + dc / 2] = 0;
-        carve(nr, nc);
+const UNBLOCK_LEVELS = {
+  easy: [
+    { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
+    { id: 'b1', r: 1, c: 3, len: 3, dir: 'v' },
+    { id: 'b2', r: 4, c: 2, len: 3, dir: 'h' },
+    { id: 'b3', r: 0, c: 0, len: 2, dir: 'v' },
+    { id: 'b4', r: 0, c: 2, len: 2, dir: 'h' },
+    { id: 'b5', r: 3, c: 5, len: 2, dir: 'v' },
+  ],
+  medium: [
+    { id: 'target', r: 2, c: 0, len: 2, dir: 'h', isTarget: true },
+    { id: 'b1', r: 0, c: 2, len: 3, dir: 'v' },
+    { id: 'b2', r: 3, c: 1, len: 2, dir: 'h' },
+    { id: 'b3', r: 3, c: 0, len: 2, dir: 'v' },
+    { id: 'b4', r: 1, c: 4, len: 2, dir: 'v' },
+    { id: 'b5', r: 0, c: 3, len: 2, dir: 'h' },
+    { id: 'b6', r: 5, c: 2, len: 3, dir: 'h' },
+    { id: 'b7', r: 4, c: 5, len: 2, dir: 'v' },
+  ],
+  hard: [
+    { id: 'target', r: 2, c: 1, len: 2, dir: 'h', isTarget: true },
+    { id: 'b1', r: 1, c: 0, len: 3, dir: 'v' },
+    { id: 'b2', r: 0, c: 1, len: 2, dir: 'h' },
+    { id: 'b3', r: 0, c: 3, len: 3, dir: 'v' },
+    { id: 'b4', r: 1, c: 5, len: 2, dir: 'v' },
+    { id: 'b5', r: 3, c: 2, len: 2, dir: 'h' },
+    { id: 'b6', r: 3, c: 4, len: 2, dir: 'v' },
+    { id: 'b7', r: 5, c: 2, len: 3, dir: 'h' },
+    { id: 'b8', r: 4, c: 0, len: 2, dir: 'h' },
+    { id: 'b9', r: 0, c: 4, len: 2, dir: 'h' },
+  ],
+};
+
+function UnblockSlidingGame({ difficulty = 'medium', onComplete }) {
+  const initialBlocks = useMemo(
+    () => (UNBLOCK_LEVELS[difficulty] || UNBLOCK_LEVELS.medium).map((b) => ({ ...b })),
+    [difficulty]
+  );
+
+  const [blocks, setBlocks] = useState(initialBlocks);
+  const [history, setHistory] = useState([]);
+  const [moves, setMoves] = useState(0);
+  const [solved, setSolved] = useState(false);
+
+  const boardRef = useRef(null);
+  const dragRef = useRef(null);
+  const [dragOffset, setDragOffset] = useState({ id: null, px: 0 });
+
+  // Tính giới hạn có thể trượt (minDelta, maxDelta theo số ô) của 1 thanh
+  const getSlideLimits = useCallback((block, allBlocks) => {
+    const occ = Array.from({ length: 6 }, () => Array(6).fill(false));
+    allBlocks.forEach((b) => {
+      if (b.id === block.id) return;
+      for (let k = 0; k < b.len; k++) {
+        const rr = b.dir === 'v' ? b.r + k : b.r;
+        const cc = b.dir === 'h' ? b.c + k : b.c;
+        if (rr >= 0 && rr < 6 && cc >= 0 && cc < 6) occ[rr][cc] = true;
+      }
+    });
+
+    let minDelta = 0;
+    let maxDelta = 0;
+    if (block.dir === 'h') {
+      for (let c = block.c - 1; c >= 0; c--) {
+        if (occ[block.r][c]) break;
+        minDelta--;
+      }
+      for (let c = block.c + block.len; c < 6; c++) {
+        if (occ[block.r][c]) break;
+        maxDelta++;
+      }
+    } else {
+      for (let r = block.r - 1; r >= 0; r--) {
+        if (occ[r][block.c]) break;
+        minDelta--;
+      }
+      for (let r = block.r + block.len; r < 6; r++) {
+        if (occ[r][block.c]) break;
+        maxDelta++;
+      }
+    }
+    return { minDelta, maxDelta };
+  }, []);
+
+  const handlePointerDown = (e, block) => {
+    if (solved) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const rect = boardRef.current?.getBoundingClientRect();
+    const cellSize = rect ? rect.width / 6 : 54;
+    const { minDelta, maxDelta } = getSlideLimits(block, blocks);
+    dragRef.current = {
+      id: block.id,
+      dir: block.dir,
+      startX: e.clientX,
+      startY: e.clientY,
+      cellSize,
+      minDelta,
+      maxDelta,
+      currentDelta: 0,
+    };
+    setDragOffset({ id: block.id, px: 0 });
+  };
+
+  const handlePointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const rawPx = d.dir === 'h' ? e.clientX - d.startX : e.clientY - d.startY;
+    const minPx = d.minDelta * d.cellSize;
+    const maxPx = d.maxDelta * d.cellSize;
+    const clampedPx = Math.max(minPx, Math.min(maxPx, rawPx));
+    d.currentDelta = Math.round(clampedPx / d.cellSize);
+    setDragOffset({ id: d.id, px: clampedPx });
+  };
+
+  const handlePointerUp = () => {
+    const d = dragRef.current;
+    if (!d) return;
+    const delta = d.currentDelta;
+    const blockId = d.id;
+    dragRef.current = null;
+    setDragOffset({ id: null, px: 0 });
+
+    if (delta !== 0) {
+      sfx.slide();
+      setHistory((h) => [...h, blocks]);
+      const next = blocks.map((b) => {
+        if (b.id !== blockId) return b;
+        return b.dir === 'h' ? { ...b, c: b.c + delta } : { ...b, r: b.r + delta };
+      });
+      setBlocks(next);
+      setMoves((m) => m + 1);
+
+      const target = next.find((b) => b.isTarget);
+      if (target && target.c + target.len >= 6) {
+        setSolved(true);
+        sfx.win();
+        setTimeout(() => onComplete?.(), 260);
       }
     }
   };
-  carve(1, 1);
-  grid[1][1] = 0;
-  grid[size - 2][size - 2] = 0;
-  return grid;
-}
-
-function MazeEscapeGame({ difficulty = 'medium', onComplete }) {
-  const size = difficulty === 'easy' ? 9 : difficulty === 'medium' ? 13 : 15;
-  const [maze] = useState(() => generateMaze(size));
-  const [pos, setPos] = useState({ r: 1, c: 1 });
-  const [steps, setSteps] = useState(0);
-  const [solved, setSolved] = useState(false);
-
-  const move = useCallback(
-    (dr, dc) => {
-      if (solved) return;
-      setPos((cur) => {
-        const nr = cur.r + dr;
-        const nc = cur.c + dc;
-        if (nr < 0 || nr >= size || nc < 0 || nc >= size || maze[nr][nc] === 1) {
-          return cur;
-        }
-        sfx.slide();
-        setSteps((s) => s + 1);
-        if (nr === size - 2 && nc === size - 2) {
-          setSolved(true);
-          sfx.win();
-          setTimeout(() => onComplete?.(), 120);
-        }
-        return { r: nr, c: nc };
-      });
-    },
-    [maze, size, solved, onComplete]
-  );
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); move(-1, 0); }
-      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); move(1, 0); }
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); move(0, -1); }
-      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); move(0, 1); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [move]);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto">
+    <div className="flex flex-col items-center w-full max-w-md mx-auto select-none">
       <div className="flex items-center justify-between w-full mb-3">
         <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-          Mê cung {size}x{size} • Bước: {steps}
+          Bước trượt: {moves}
         </span>
-        <span className="text-xs text-slate-400">Dùng phím mũi tên / WASD hoặc nút bấm</span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={history.length === 0 || solved}
+            onClick={() => {
+              sfx.click();
+              setBlocks(history[history.length - 1]);
+              setHistory((h) => h.slice(0, -1));
+            }}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-semibold border border-slate-700"
+          >
+            <Undo2 className="w-3.5 h-3.5" /> Hoàn tác
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              setBlocks(initialBlocks.map((b) => ({ ...b })));
+              setHistory([]);
+              setMoves(0);
+              setSolved(false);
+            }}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Chơi lại
+          </button>
+        </div>
       </div>
 
-      <div
-        className="grid w-full max-w-[340px] aspect-square bg-slate-950 p-2 rounded-2xl border-2 border-slate-700"
-        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
-      >
-        {maze.map((row, r) =>
-          row.map((cell, c) => {
-            const isPlayer = pos.r === r && pos.c === c;
-            const isGoal = r === size - 2 && c === size - 2;
+      <p className="text-[11px] text-slate-400 mb-3 text-center">
+        Kéo trượt các thanh gỗ ngang/dọc để đưa <strong className="text-rose-400">khối Đỏ</strong> ra cửa thoát bên phải!
+      </p>
+
+      {/* Khung bảng 6x6 kèm Cửa thoát ở hàng 3 bên phải */}
+      <div className="relative p-2.5 bg-amber-950/90 rounded-2xl border-4 border-amber-700/80 shadow-2xl">
+        {/* Cửa thoát (Exit Gate) ngay hàng 2 (index 2) phía bên phải */}
+        <div
+          className="absolute -right-3 flex items-center justify-center bg-emerald-500 text-slate-950 font-black text-[10px] px-1 py-2 rounded-r-lg shadow-lg z-20"
+          style={{ top: 'calc(10px + 33.333% + 4px)', height: 'calc(16.666% - 8px)' }}
+        >
+          RA
+        </div>
+
+        <div
+          ref={boardRef}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="relative w-[300px] h-[300px] sm:w-[348px] sm:h-[348px] bg-slate-950 rounded-xl overflow-hidden touch-none"
+        >
+          {/* Lưới nền 6x6 */}
+          <div className="grid grid-cols-6 grid-rows-6 w-full h-full pointer-events-none">
+            {Array.from({ length: 36 }).map((_, i) => (
+              <div
+                key={i}
+                className={`border border-slate-800/60 ${
+                  Math.floor(i / 6) === 2 ? 'bg-rose-500/[0.06]' : ''
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Các thanh trượt */}
+          {blocks.map((b) => {
+            const isDragging = dragOffset.id === b.id;
+            const tx = isDragging && b.dir === 'h' ? dragOffset.px : 0;
+            const ty = isDragging && b.dir === 'v' ? dragOffset.px : 0;
+            const leftPct = (b.c / 6) * 100;
+            const topPct = (b.r / 6) * 100;
+            const widthPct = ((b.dir === 'h' ? b.len : 1) / 6) * 100;
+            const heightPct = ((b.dir === 'v' ? b.len : 1) / 6) * 100;
+
             return (
               <div
-                key={`${r}-${c}`}
-                onClick={() => {
-                  if (Math.abs(pos.r - r) + Math.abs(pos.c - c) === 1) {
-                    move(r - pos.r, c - pos.c);
-                  }
+                key={b.id}
+                onPointerDown={(e) => handlePointerDown(e, b)}
+                style={{
+                  left: `${leftPct}%`,
+                  top: `${topPct}%`,
+                  width: `${widthPct}%`,
+                  height: `${heightPct}%`,
+                  transform: `translate3d(${tx}px, ${ty}px, 0)`,
                 }}
-                className={`flex items-center justify-center text-xs sm:text-sm select-none ${
-                  cell === 1
-                    ? 'bg-slate-800 border border-slate-900/50'
-                    : isPlayer
-                    ? 'bg-cyan-500 rounded-sm shadow-[0_0_8px_#06b6d4]'
-                    : isGoal
-                    ? 'bg-emerald-500/30 border border-emerald-400 rounded-sm animate-pulse'
-                    : 'bg-slate-950 cursor-pointer'
+                className={`absolute p-1 ${
+                  isDragging ? 'z-30' : 'z-10 transition-all duration-150'
                 }`}
               >
-                {isPlayer ? '🏃' : isGoal ? '🏁' : ''}
+                <div
+                  className={`w-full h-full rounded-xl border-2 flex items-center justify-center font-black shadow-md cursor-grab active:cursor-grabbing ${
+                    b.isTarget
+                      ? 'bg-gradient-to-r from-rose-600 via-red-500 to-orange-500 border-amber-300 text-white shadow-[0_0_16px_rgba(244,63,94,0.6)]'
+                      : b.dir === 'h'
+                      ? 'bg-gradient-to-r from-amber-600 to-amber-500 border-amber-300/60 text-amber-950/70'
+                      : 'bg-gradient-to-b from-amber-700 to-amber-600 border-amber-400/50 text-amber-950/70'
+                  }`}
+                >
+                  {b.isTarget ? (
+                    <span className="flex items-center gap-1 text-xs tracking-wider">
+                      THOÁT <ArrowRight className="w-4 h-4" />
+                    </span>
+                  ) : b.dir === 'h' ? (
+                    <span className="text-xs opacity-60">↔</span>
+                  ) : (
+                    <span className="text-xs opacity-60">↕</span>
+                  )}
+                </div>
               </div>
             );
-          })
-        )}
-      </div>
-
-      <div className="grid grid-cols-3 gap-2 mt-4 w-36">
-        <div />
-        <button type="button" onClick={() => move(-1, 0)} className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex justify-center active:scale-90 border border-slate-700">
-          <ArrowUp className="w-5 h-5" />
-        </button>
-        <div />
-        <button type="button" onClick={() => move(0, -1)} className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex justify-center active:scale-90 border border-slate-700">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <button type="button" onClick={() => move(1, 0)} className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex justify-center active:scale-90 border border-slate-700">
-          <ArrowDown className="w-5 h-5" />
-        </button>
-        <button type="button" onClick={() => move(0, 1)} className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex justify-center active:scale-90 border border-slate-700">
-          <ArrowRight className="w-5 h-5" />
-        </button>
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
 // ============================================================================
-// 8. GAME 5: NỐI HÌNH POKÉMON (ONET CONNECT <= 3 ĐOẠN GẤP KHÚC)
+// 8. TRÒ 5: NỐI HÌNH POKÉMON / PIKACHU (ONET CONNECT <= 3 ĐOẠN + TIA SÉT NỐI)
 // ============================================================================
-const POKEMON_ICONS = ['⚡', '🔥', '💧', '🍃', '👻', '🐉', '🦊', '🐢', '🦋', '🌟', '❄️', '💎'];
+const POKEMON_TILES = [
+  { id: 'pikachu', emoji: '⚡', label: 'Pika', bg: 'from-yellow-300 to-amber-400 text-amber-950 border-yellow-200' },
+  { id: 'charmander', emoji: '🔥', label: 'Char', bg: 'from-orange-400 to-red-500 text-white border-orange-200' },
+  { id: 'squirtle', emoji: '💧', label: 'Squi', bg: 'from-sky-400 to-blue-500 text-white border-sky-200' },
+  { id: 'bulbasaur', emoji: '🌿', label: 'Bulb', bg: 'from-emerald-400 to-green-600 text-white border-emerald-200' },
+  { id: 'gengar', emoji: '👻', label: 'Geng', bg: 'from-purple-500 to-indigo-600 text-white border-purple-300' },
+  { id: 'eevee', emoji: '🦊', label: 'Eeve', bg: 'from-amber-300 to-orange-400 text-amber-950 border-amber-200' },
+  { id: 'jiggly', emoji: '🎵', label: 'Jigg', bg: 'from-pink-300 to-rose-400 text-rose-950 border-pink-200' },
+  { id: 'snorlax', emoji: '💤', label: 'Snor', bg: 'from-teal-500 to-cyan-700 text-white border-teal-300' },
+  { id: 'psyduck', emoji: '🦆', label: 'Psyd', bg: 'from-yellow-200 to-lime-300 text-slate-900 border-yellow-100' },
+  { id: 'dragonite', emoji: '🐉', label: 'Drag', bg: 'from-amber-400 to-orange-500 text-white border-amber-200' },
+  { id: 'mew', emoji: '🔮', label: 'Mew', bg: 'from-fuchsia-300 to-pink-400 text-fuchsia-950 border-fuchsia-200' },
+  { id: 'lapras', emoji: '❄️', label: 'Lapr', bg: 'from-cyan-300 to-sky-500 text-slate-950 border-cyan-100' },
+];
 
-function createOnetGrid(rows, cols) {
+function createPikachuGrid(rows, cols) {
   const total = rows * cols;
   const pairs = total / 2;
   const pool = [];
   for (let i = 0; i < pairs; i++) {
-    const icon = POKEMON_ICONS[i % POKEMON_ICONS.length];
-    pool.push(icon, icon);
+    const poke = POKEMON_TILES[i % POKEMON_TILES.length];
+    pool.push(poke, poke);
   }
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  // Bọc viền trống xung quanh để nối qua biên ngoài
   const grid = Array.from({ length: rows + 2 }, () => Array(cols + 2).fill(null));
   let idx = 0;
   for (let r = 1; r <= rows; r++) {
@@ -772,14 +969,14 @@ function createOnetGrid(rows, cols) {
   return grid;
 }
 
-function canConnectOnet(grid, r1, c1, r2, c2) {
-  if (r1 === r2 && c1 === c2) return false;
-  if (!grid[r1][c1] || grid[r1][c1] !== grid[r2][c2]) return false;
+// Tìm đường nối Pikachu <= 2 góc rẽ (3 đoạn thẳng) và trả về tọa độ đường nối
+function findPikachuPath(grid, r1, c1, r2, c2) {
+  if (r1 === r2 && c1 === c2) return null;
+  if (!grid[r1][c1] || !grid[r2][c2] || grid[r1][c1].id !== grid[r2][c2].id) return null;
 
   const R = grid.length;
   const C = grid[0].length;
   const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-  // BFS theo trạng thái (r, c, dir, turns)
   const visited = Array.from({ length: R }, () =>
     Array.from({ length: C }, () => Array(4).fill(99))
   );
@@ -787,35 +984,38 @@ function canConnectOnet(grid, r1, c1, r2, c2) {
 
   for (let d = 0; d < 4; d++) {
     visited[r1][c1][d] = 0;
-    queue.push([r1, c1, d, 0]);
+    queue.push({ r: r1, c: c1, d, turns: 0, path: [[r1, c1]] });
   }
 
   while (queue.length > 0) {
-    const [r, c, d, turns] = queue.shift();
-    const nr = r + dirs[d][0];
-    const nc = c + dirs[d][1];
+    const cur = queue.shift();
+    const nr = cur.r + dirs[cur.d][0];
+    const nc = cur.c + dirs[cur.d][1];
     if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;
-    if (nr === r2 && nc === c2) return true;
+    if (nr === r2 && nc === c2) {
+      return [...cur.path, [nr, nc]];
+    }
     if (grid[nr][nc] !== null) continue;
 
     for (let nd = 0; nd < 4; nd++) {
-      const nt = nd === d ? turns : turns + 1;
+      const nt = nd === cur.d ? cur.turns : cur.turns + 1;
       if (nt <= 2 && nt < visited[nr][nc][nd]) {
         visited[nr][nc][nd] = nt;
-        queue.push([nr, nc, nd, nt]);
+        queue.push({ r: nr, c: nc, d: nd, turns: nt, path: [...cur.path, [nr, nc]] });
       }
     }
   }
-  return false;
+  return null;
 }
 
 function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
   const rows = difficulty === 'easy' ? 4 : difficulty === 'medium' ? 5 : 6;
-  const cols = difficulty === 'easy' ? 6 : 6;
+  const cols = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 6 : 8;
 
-  const [grid, setGrid] = useState(() => createOnetGrid(rows, cols));
+  const [grid, setGrid] = useState(() => createPikachuGrid(rows, cols));
   const [selected, setSelected] = useState(null);
   const [hintPair, setHintPair] = useState([]);
+  const [flashPath, setFlashPath] = useState(null);
   const [solved, setSolved] = useState(false);
 
   const remaining = useMemo(() => {
@@ -837,23 +1037,32 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
       return;
     }
 
-    if (canConnectOnet(grid, selected.r, selected.c, r, c)) {
+    const path = findPikachuPath(grid, selected.r, selected.c, r, c);
+    if (path) {
       sfx.match();
-      const next = grid.map((row) => [...row]);
-      next[selected.r][selected.c] = null;
-      next[r][c] = null;
-      setGrid(next);
+      setFlashPath(path);
+      const rA = selected.r;
+      const cA = selected.c;
       setSelected(null);
       setHintPair([]);
 
-      let left = 0;
-      for (let i = 1; i <= rows; i++)
-        for (let j = 1; j <= cols; j++) if (next[i][j]) left++;
-      if (left === 0) {
-        setSolved(true);
-        sfx.win();
-        onComplete?.();
-      }
+      setTimeout(() => {
+        setFlashPath(null);
+        setGrid((prev) => {
+          const next = prev.map((row) => [...row]);
+          next[rA][cA] = null;
+          next[r][c] = null;
+          let left = 0;
+          for (let i = 1; i <= rows; i++)
+            for (let j = 1; j <= cols; j++) if (next[i][j]) left++;
+          if (left === 0) {
+            setSolved(true);
+            sfx.win();
+            onComplete?.();
+          }
+          return next;
+        });
+      }, 220);
     } else {
       sfx.wrong();
       setSelected({ r, c });
@@ -862,17 +1071,17 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
 
   const handleShuffle = () => {
     sfx.click();
-    const icons = [];
+    const tiles = [];
     for (let r = 1; r <= rows; r++)
-      for (let c = 1; c <= cols; c++) if (grid[r][c]) icons.push(grid[r][c]);
-    for (let i = icons.length - 1; i > 0; i--) {
+      for (let c = 1; c <= cols; c++) if (grid[r][c]) tiles.push(grid[r][c]);
+    for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [icons[i], icons[j]] = [icons[j], icons[i]];
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
     }
     const next = grid.map((row) => [...row]);
     let idx = 0;
     for (let r = 1; r <= rows; r++)
-      for (let c = 1; c <= cols; c++) if (next[r][c]) next[r][c] = icons[idx++];
+      for (let c = 1; c <= cols; c++) if (next[r][c]) next[r][c] = tiles[idx++];
     setGrid(next);
     setSelected(null);
     setHintPair([]);
@@ -884,7 +1093,7 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
       for (let c = 1; c <= cols; c++) if (grid[r][c]) cells.push([r, c]);
     for (let i = 0; i < cells.length; i++) {
       for (let j = i + 1; j < cells.length; j++) {
-        if (canConnectOnet(grid, cells[i][0], cells[i][1], cells[j][0], cells[j][1])) {
+        if (findPikachuPath(grid, cells[i][0], cells[i][1], cells[j][0], cells[j][1])) {
           sfx.click();
           setHintPair([`${cells[i][0]}-${cells[i][1]}`, `${cells[j][0]}-${cells[j][1]}`]);
           return;
@@ -894,11 +1103,14 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
     handleShuffle();
   };
 
+  const totalR = rows + 2;
+  const totalC = cols + 2;
+
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto">
+    <div className="flex flex-col items-center w-full max-w-lg mx-auto">
       <div className="flex items-center justify-between w-full mb-3">
-        <span className="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
-          Còn lại: {remaining / 2} cặp
+        <span className="text-xs font-bold px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 border border-yellow-400/30">
+          ⚡ Còn lại: {remaining / 2} cặp Pikachu
         </span>
         <div className="flex gap-2">
           <button
@@ -918,37 +1130,60 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
         </div>
       </div>
 
-      <div
-        className="grid gap-1.5 w-full bg-slate-950 p-3 rounded-2xl border border-slate-700"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-      >
-        {Array.from({ length: rows }).map((_, ri) =>
-          Array.from({ length: cols }).map((__, ci) => {
-            const r = ri + 1;
-            const c = ci + 1;
-            const val = grid[r][c];
-            const isSel = selected?.r === r && selected?.c === c;
-            const isHint = hintPair.includes(`${r}-${c}`);
-            return (
-              <button
-                key={`${r}-${c}`}
-                type="button"
-                disabled={!val}
-                onClick={() => handlePick(r, c)}
-                className={`aspect-square rounded-xl flex items-center justify-center text-2xl transition-all ${
-                  !val
-                    ? 'opacity-0 pointer-events-none'
-                    : isSel
-                    ? 'bg-amber-400 border-2 border-white scale-105 shadow-lg'
-                    : isHint
-                    ? 'bg-emerald-400/30 border-2 border-emerald-400 animate-bounce'
-                    : 'bg-slate-800 hover:bg-slate-700 border border-slate-600 active:scale-90'
-                }`}
-              >
-                {val}
-              </button>
-            );
-          })
+      {/* Bảng Pikachu có viền biên ẩn để vẽ tia sét nối vòng qua ngoài */}
+      <div className="relative w-full bg-slate-950 p-2 rounded-2xl border-2 border-slate-700">
+        <div
+          className="grid gap-1"
+          style={{ gridTemplateColumns: `repeat(${totalC}, minmax(0, 1fr))` }}
+        >
+          {Array.from({ length: totalR }).map((_, r) =>
+            Array.from({ length: totalC }).map((__, c) => {
+              const isBorder = r === 0 || r === totalR - 1 || c === 0 || c === totalC - 1;
+              const tile = grid[r][c];
+              if (isBorder || !tile) {
+                return <div key={`${r}-${c}`} className="aspect-square" />;
+              }
+              const isSel = selected?.r === r && selected?.c === c;
+              const isHint = hintPair.includes(`${r}-${c}`);
+              return (
+                <button
+                  key={`${r}-${c}`}
+                  type="button"
+                  onClick={() => handlePick(r, c)}
+                  className={`aspect-square rounded-lg bg-gradient-to-br ${tile.bg} border-2 flex flex-col items-center justify-center transition-all active:scale-90 ${
+                    isSel
+                      ? 'ring-3 ring-white scale-105 shadow-[0_0_15px_rgba(255,255,255,0.8)] z-10'
+                      : isHint
+                      ? 'ring-3 ring-emerald-400 animate-bounce'
+                      : 'hover:brightness-110'
+                  }`}
+                >
+                  <span className="text-lg sm:text-xl leading-none">{tile.emoji}</span>
+                  <span className="text-[8px] font-black uppercase tracking-tighter opacity-85 mt-0.5">
+                    {tile.label}
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Lớp SVG vẽ tia sét nối giữa 2 ô Pokémon */}
+        {flashPath && (
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none z-20 p-2"
+            viewBox={`0 0 ${totalC * 100} ${totalR * 100}`}
+            preserveAspectRatio="none"
+          >
+            <polyline
+              points={flashPath.map(([r, c]) => `${c * 100 + 50},${r * 100 + 50}`).join(' ')}
+              fill="none"
+              stroke="#fde047"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         )}
       </div>
     </div>
@@ -956,7 +1191,7 @@ function PokemonLinkGame({ difficulty = 'easy', onComplete }) {
 }
 
 // ============================================================================
-// 9. GAME 6: HẢI CHIẾN 1v1 (BATTLESHIP 7x7)
+// 9. TRÒ 6: HẢI CHIẾN 1v1 (BATTLESHIP 7x7)
 // ============================================================================
 function generateFleet7x7(difficulty) {
   const sizes = difficulty === 'easy' ? [4, 3, 2] : difficulty === 'medium' ? [4, 3, 2, 2] : [4, 3, 3, 2, 2];
@@ -1106,17 +1341,17 @@ export default function App() {
 
   // Trạng thái Người chơi (Home)
   const [pinInput, setPinInput] = useState('');
-  const [authTab, setAuthTab] = useState('quick'); // 'quick' | 'guest'
+  const [authTab, setAuthTab] = useState('quick');
   const [playerName, setPlayerName] = useState('Huynh Đệ 01');
   const [selectedAvatar, setSelectedAvatar] = useState(AVATARS[0].id);
 
-  // Cổng Quản Trị (Host) — Đúng chuẩn giao diện nền tối gốc
+  // Cổng Quản Trị (Host) — Đúng giao diện nền tối gốc
   const [logoClicks, setLogoClicks] = useState(0);
   const [showHostAuth, setShowHostAuth] = useState(false);
   const [hostPassword, setHostPassword] = useState('');
   const [hostName, setHostName] = useState('Huynh Đệ 01');
   const [hostJoinsPlay, setHostJoinsPlay] = useState(true);
-  const [tournamentMode, setTournamentMode] = useState('total_time'); // 'elimination' | 'total_time'
+  const [tournamentMode, setTournamentMode] = useState('total_time');
   const [roundConfigs, setRoundConfigs] = useState(() =>
     GAME_CATALOG.slice(0, 5).map((g) => ({
       id: g.id,
@@ -1143,7 +1378,7 @@ export default function App() {
   const [practiceConfig, setPracticeConfig] = useState(null);
   const [practiceDone, setPracticeDone] = useState(false);
 
-  // Thông báo Toast
+  // Toast
   const [toast, setToast] = useState(null);
   const toastRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -1151,16 +1386,26 @@ export default function App() {
   const showToast = useCallback((msg) => {
     setToast(msg);
     if (toastRef.current) clearTimeout(toastRef.current);
-    toastRef.current = setTimeout(() => setToast(null), 3200);
+    toastRef.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
   // Đăng nhập ẩn danh Firebase
   useEffect(() => {
     if (!auth) return;
-    signInAnonymously(auth).catch((e) => console.warn('Auth warn:', e));
+    signInAnonymously(auth).catch((e) => console.warn('Auth init warn:', e?.code || e));
     const unsub = onAuthStateChanged(auth, (u) => setUser(u));
     return () => unsub();
   }, []);
+
+  // Đảm bảo có user trước khi thao tác Firebase
+  const ensureSignedIn = async () => {
+    if (auth?.currentUser) return auth.currentUser;
+    if (user) return user;
+    if (!auth) throw new Error('Firebase chưa được cấu hình');
+    const cred = await signInAnonymously(auth);
+    setUser(cred.user);
+    return cred.user;
+  };
 
   // Tự điền PIN từ link mời ?pin=XXXXXX
   useEffect(() => {
@@ -1173,32 +1418,44 @@ export default function App() {
   useEffect(() => {
     if (!db || !roomPin || !user) return;
 
-    const unsubRoom = onSnapshot(getRoomDocRef(roomPin), (snap) => {
-      if (!snap.exists()) {
-        showToast('Phòng đã được đóng bởi Chủ phòng.');
-        setRoomPin('');
-        setRoomData(null);
-        setView('home');
-        return;
-      }
-      const data = snap.data();
-      setRoomData(data);
-      if (data.status === 'lobby') setView('lobby');
-      else if (data.status === 'playing') setView('playing');
-      else if (data.status === 'finished') setView('results');
-    });
-
-    const unsubPlayers = onSnapshot(getPlayersColRef(roomPin), (snap) => {
-      const list = [];
-      snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-      list.sort((a, b) => {
-        if ((b.roundsCompleted || 0) !== (a.roundsCompleted || 0)) {
-          return (b.roundsCompleted || 0) - (a.roundsCompleted || 0);
+    const unsubRoom = onSnapshot(
+      getRoomDocRef(roomPin),
+      (snap) => {
+        if (!snap.exists()) {
+          showToast('Phòng đã được đóng bởi Chủ phòng.');
+          setRoomPin('');
+          setRoomData(null);
+          setView('home');
+          return;
         }
-        return (a.totalTime || 0) - (b.totalTime || 0);
-      });
-      setPlayers(list);
-    });
+        const data = snap.data();
+        setRoomData(data);
+        if (data.status === 'lobby') setView('lobby');
+        else if (data.status === 'playing') setView('playing');
+        else if (data.status === 'finished') setView('results');
+      },
+      (err) => {
+        console.error('Room listener error:', err);
+      }
+    );
+
+    const unsubPlayers = onSnapshot(
+      getPlayersColRef(roomPin),
+      (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => {
+          if ((b.roundsCompleted || 0) !== (a.roundsCompleted || 0)) {
+            return (b.roundsCompleted || 0) - (a.roundsCompleted || 0);
+          }
+          return (a.totalTime || 0) - (b.totalTime || 0);
+        });
+        setPlayers(list);
+      },
+      (err) => {
+        console.error('Players listener error:', err);
+      }
+    );
 
     return () => {
       unsubRoom();
@@ -1209,7 +1466,6 @@ export default function App() {
   const currentRoundIdx = roomData?.currentRoundIndex ?? 0;
   const activeRoundCfg = roomData?.rounds?.[currentRoundIdx] || roundConfigs[0];
 
-  // Reset đồng hồ khi sang vòng mới
   useEffect(() => {
     if (view === 'playing' && activeRoundCfg) {
       setRoundDone(false);
@@ -1218,7 +1474,6 @@ export default function App() {
     }
   }, [view, currentRoundIdx, activeRoundCfg]);
 
-  // Đếm ngược thời gian vòng đấu
   useEffect(() => {
     if (view !== 'playing' || roundDone) return;
     const t = setInterval(() => {
@@ -1289,43 +1544,25 @@ export default function App() {
     );
   };
 
-  // Nén ảnh tải lên cho Xếp Hình Ghép Mảnh để lưu vừa Firestore
-  const handleImageUpload = (e) => {
+  const handleHostImageUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxDim = 420;
-        const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL('image/jpeg', 0.72);
-        setRoundConfigs((prev) =>
-          prev.map((r) => (r.id === 'jigsaw' ? { ...r, customImage: compressed } : r))
-        );
-        sfx.match();
-        showToast('Đã tải ảnh ghép mảnh thành công!');
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+    compressUploadedImage(file, (compressed) => {
+      setRoundConfigs((prev) =>
+        prev.map((r) => (r.id === 'jigsaw' ? { ...r, customImage: compressed } : r))
+      );
+      sfx.match();
+      showToast('Đã tải ảnh ghép mảnh thành công!');
+    });
   };
 
   const handleCreateRoom = async () => {
-    if (!db || !user) {
-      showToast('Đang kết nối máy chủ Firebase, thử lại sau 2 giây...');
-      return;
-    }
     try {
+      const activeUser = await ensureSignedIn();
       const pin = String(Math.floor(100000 + Math.random() * 900000));
       await setDoc(getRoomDocRef(pin), {
         pin,
-        hostId: user.uid,
+        hostId: activeUser.uid,
         hostName: hostName.trim() || 'Chủ Phòng',
         hostJoinsPlay,
         mode: tournamentMode,
@@ -1336,7 +1573,7 @@ export default function App() {
       });
 
       if (hostJoinsPlay) {
-        await setDoc(getPlayerDocRef(pin, user.uid), {
+        await setDoc(getPlayerDocRef(pin, activeUser.uid), {
           name: hostName.trim() || 'Chủ Phòng',
           avatar: selectedAvatar,
           isHost: true,
@@ -1352,8 +1589,15 @@ export default function App() {
       sfx.win();
       showToast(`Đã tạo phòng ${pin} thành công!`);
     } catch (err) {
-      console.error(err);
-      showToast('Không thể tạo phòng. Hãy kiểm tra lại quyền Firestore Rules!');
+      console.error('Create room error:', err);
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+        showToast('Hãy bật "Anonymous" trong Firebase → Authentication → Sign-in method!');
+      } else if (code === 'permission-denied') {
+        showToast('Thiếu quyền Firestore Rules! Hãy dán Rules và bấm Publish trên Firebase.');
+      } else {
+        showToast(`Lỗi Firebase (${code || 'kết nối'}): Hãy mở thử trên link Vercel!`);
+      }
     }
   };
 
@@ -1392,31 +1636,28 @@ export default function App() {
       showToast('Vui lòng nhập đủ 6 số mã PIN phòng!');
       return;
     }
-    if (!db || !user) {
-      showToast('Đang kết nối máy chủ Firebase...');
-      return;
-    }
     try {
+      const activeUser = await ensureSignedIn();
       const snap = await getDoc(getRoomDocRef(cleanPin));
       if (!snap.exists()) {
         sfx.wrong();
         showToast('Không tìm thấy phòng với mã PIN này!');
         return;
       }
-      await setDoc(getPlayerDocRef(cleanPin, user.uid), {
+      await setDoc(getPlayerDocRef(cleanPin, activeUser.uid), {
         name: playerName.trim() || 'Huynh Đệ',
         avatar: selectedAvatar,
-        isHost: snap.data().hostId === user.uid,
+        isHost: snap.data().hostId === activeUser.uid,
         roundsCompleted: 0,
         totalTime: 0,
         joinedAt: Date.now(),
       });
-      setIsHost(snap.data().hostId === user.uid);
+      setIsHost(snap.data().hostId === activeUser.uid);
       setRoomPin(cleanPin);
       sfx.match();
     } catch (err) {
       console.error(err);
-      showToast('Lỗi khi tham gia phòng!');
+      showToast('Không thể tham gia phòng. Hãy kiểm tra lại kết nối Firebase!');
     }
   };
 
@@ -1473,18 +1714,29 @@ export default function App() {
     });
   };
 
-  const renderGameBoard = (cfg, onDone) => {
+  const renderGameBoard = (cfg, onDone, isPractice = false) => {
     if (!cfg) return null;
     const key = `${cfg.id}-${currentRoundIdx}-${cfg.difficulty}`;
     switch (cfg.id) {
       case 'jigsaw':
-        return <JigsawGame key={key} difficulty={cfg.difficulty} customImage={cfg.customImage} onComplete={onDone} />;
+        return (
+          <JigsawGame
+            key={key}
+            difficulty={cfg.difficulty}
+            customImage={cfg.customImage}
+            onComplete={onDone}
+            allowLocalUpload={isPractice}
+            onLocalImageChange={(img) =>
+              setPracticeConfig((prev) => (prev ? { ...prev, customImage: img } : prev))
+            }
+          />
+        );
       case 'memory':
         return <MemoryGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
       case 'water_sort':
         return <WaterSortGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
-      case 'maze':
-        return <MazeEscapeGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
+      case 'unblock':
+        return <UnblockSlidingGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
       case 'pokemon_link':
         return <PokemonLinkGame key={key} difficulty={cfg.difficulty} onComplete={onDone} />;
       case 'battleship':
@@ -1527,13 +1779,13 @@ export default function App() {
 
       {/* Toast thông báo */}
       {toast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white border border-cyan-500/40 shadow-2xl text-xs sm:text-sm font-bold">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white border border-cyan-500/40 shadow-2xl text-xs sm:text-sm font-bold text-center max-w-[90vw]">
           {toast}
         </div>
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 1: MÀN HÌNH NGƯỜI CHƠI (HOME — ĐÚNG FORM GỐC TRẮNG SẠCH)        */}
+      {/* VIEW 1: MÀN HÌNH NGƯỜI CHƠI (HOME — THẺ TRẮNG GỐC)                   */}
       {/* ==================================================================== */}
       {view === 'home' && (
         <main className="flex-1 flex flex-col items-center justify-center p-4">
@@ -1564,7 +1816,6 @@ export default function App() {
                 />
               </div>
 
-              {/* Tabs Đăng nhập nhanh / Tài khoản Khách */}
               <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
                 <button
                   type="button"
@@ -1639,7 +1890,7 @@ export default function App() {
               </button>
             </form>
 
-            {/* Nút luyện tập nhanh 6 trò chơi để người dùng test ngay */}
+            {/* Nút luyện tập nhanh 6 trò chơi */}
             <div className="mt-5 pt-4 border-t border-slate-100">
               <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider text-center mb-2">
                 Chơi thử nhanh 6 trò chơi (Luyện tập)
@@ -1673,12 +1924,11 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 2: CỔNG QUẢN TRỊ — HUYNH ĐỆ TRANH TÀI (ĐÚNG GIAO DIỆN NỀN TỐI)  */}
+      {/* VIEW 2: CỔNG QUẢN TRỊ — HUYNH ĐỆ TRANH TÀI (GIAO DIỆN NỀN TỐI GỐC)   */}
       {/* ==================================================================== */}
       {view === 'host_setup' && (
         <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-4xl rounded-3xl bg-[#0a1324] border border-cyan-500/30 shadow-[0_0_40px_rgba(6,182,212,0.12)] p-5 sm:p-7">
-            {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div className="flex items-center gap-2.5">
                 <Crown className="w-6 h-6 text-amber-400" />
@@ -1695,9 +1945,7 @@ export default function App() {
               </button>
             </div>
 
-            {/* 2 Cột trên: Tên chủ phòng + Chế độ giải đấu */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              {/* Tên hiển thị Chủ phòng */}
               <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
                 <label className="block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">
                   TÊN HIỂN THỊ CHỦ PHÒNG
@@ -1721,7 +1969,6 @@ export default function App() {
                 </label>
               </div>
 
-              {/* Chế độ giải đấu */}
               <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
                 <label className="block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">
                   CHẾ ĐỘ GIẢI ĐẤU
@@ -1755,7 +2002,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Khung Chọn trò chơi & Thứ tự vòng */}
             <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4 mb-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
@@ -1779,7 +2025,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Các viên thuốc chọn/bỏ trò chơi */}
               <div className="flex flex-wrap gap-2 mb-4">
                 {GAME_CATALOG.map((g) => {
                   const active = roundConfigs.some((r) => r.id === g.id);
@@ -1800,16 +2045,14 @@ export default function App() {
                 })}
               </div>
 
-              {/* Input ẩn để tải ảnh Xếp hình */}
               <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                onChange={handleImageUpload}
+                onChange={handleHostImageUpload}
                 className="hidden"
               />
 
-              {/* Danh sách vòng đã chọn (có thể cuộn) */}
               <div className="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
                 {roundConfigs.map((rc, idx) => (
                   <div
@@ -1886,7 +2129,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Nút tạo phòng lớn màu xanh ngọc nổi bật */}
             <button
               type="button"
               onClick={handleCreateRoom}
@@ -2008,7 +2250,7 @@ export default function App() {
             </div>
 
             {!roundDone ? (
-              renderGameBoard(activeRoundCfg, handleCompleteOnlineRound)
+              renderGameBoard(activeRoundCfg, handleCompleteOnlineRound, false)
             ) : (
               <div className="py-10 text-center">
                 <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-3" />
@@ -2115,7 +2357,7 @@ export default function App() {
             </div>
 
             {!practiceDone ? (
-              renderGameBoard(practiceConfig, () => setPracticeDone(true))
+              renderGameBoard(practiceConfig, () => setPracticeDone(true), true)
             ) : (
               <div className="py-10 text-center">
                 <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-2" />
