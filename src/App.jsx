@@ -128,13 +128,6 @@ const ClockIcon = (p) => (
     <polyline points="12 6 12 12 16 14" />
   </Icon>
 );
-const LogOutIcon = (p) => (
-  <Icon {...p}>
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-    <polyline points="16 17 21 12 16 7" />
-    <line x1="21" y1="12" x2="9" y2="12" />
-  </Icon>
-);
 const RotateCcwIcon = (p) => (
   <Icon {...p}>
     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -167,23 +160,6 @@ const XIcon = (p) => (
   <Icon {...p}>
     <line x1="18" y1="6" x2="6" y2="18" />
     <line x1="6" y1="6" x2="18" y2="18" />
-  </Icon>
-);
-const RadarIcon = (p) => (
-  <Icon {...p}>
-    <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" />
-    <path d="M4 6h.01" />
-    <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35" />
-    <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67" />
-    <path d="M12 18h.01" />
-    <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67" />
-    <circle cx="12" cy="12" r="2" />
-    <path d="m13.41 10.59 5.66-5.66" />
-  </Icon>
-);
-const FlameIcon = (p) => (
-  <Icon {...p}>
-    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
   </Icon>
 );
 const ArrowRightIcon = (p) => (
@@ -307,7 +283,6 @@ class SoundEngine {
     osc.stop(now + duration + 0.02);
   }
 
-  // Phát nốt nhạc êm tai có bộ lọc tần số thấp (phong cách Piano điện / Chuông gió)
   _softNote(freq, duration = 0.45, volume = 0.08, delay = 0, type = 'sine', cutoff = 1400) {
     const ctx = this._init();
     if (!ctx) return;
@@ -336,7 +311,6 @@ class SoundEngine {
     osc.stop(now + duration + 0.04);
   }
 
-  // Nhạc nền không lời êm dịu, du dương (Lo-fi Electric Piano) chạy xuyên suốt game
   startMenuBgm() {
     if (this.muted || !this.bgmEnabled || this.volume <= 0) return;
     if (this.bgmPlaying) return;
@@ -345,16 +319,14 @@ class SoundEngine {
 
     this.bgmPlaying = true;
 
-    // Vòng hợp âm 7 ấm áp: Cmaj7 -> Am7 -> Fmaj7 -> G6
     const chords = [
-      [261.63, 329.63, 392.0, 493.88], // Cmaj7
-      [220.0, 261.63, 329.63, 392.0],  // Am7
-      [174.61, 220.0, 261.63, 329.63], // Fmaj7
-      [196.0, 246.94, 293.66, 329.63], // G6
+      [261.63, 329.63, 392.0, 493.88],
+      [220.0, 261.63, 329.63, 392.0],
+      [174.61, 220.0, 261.63, 329.63],
+      [196.0, 246.94, 293.66, 329.63],
     ];
     const bassNotes = [130.81, 110.0, 87.31, 98.0];
 
-    // Giai điệu ngũ cung nhẹ nhàng, thư giãn 32 bước (không gắt, không chói)
     const melody = [
       523.25, 0, 587.33, 659.25, 0, 783.99, 659.25, 0,
       659.25, 0, 587.33, 523.25, 0, 440.0, 523.25, 0,
@@ -374,7 +346,6 @@ class SoundEngine {
       const barIdx = Math.floor(step / 8) % chords.length;
       const stepInBar = step % 8;
 
-      // Đệm hợp âm piano điện rải nhẹ (arpeggio) mỗi đầu ô nhịp
       if (stepInBar === 0) {
         this._softNote(bassNotes[barIdx], 1.9, 0.085, 0, 'sine', 420);
         chords[barIdx].forEach((freq, i) => {
@@ -382,14 +353,12 @@ class SoundEngine {
         });
       }
 
-      // Nhấn nhẹ hòa âm ở giữa ô nhịp tạo nhịp điệu mượt mà
       if (stepInBar === 4) {
         const chord = chords[barIdx];
         this._softNote(chord[1], 0.85, 0.024, 0, 'sine', 950);
         this._softNote(chord[2], 0.85, 0.024, 0.03, 'sine', 950);
       }
 
-      // Giai điệu chính êm ái như piano điện / kalimba
       const mFreq = melody[step % melody.length];
       if (mFreq > 0) {
         this._softNote(mFreq, 0.55, 0.055, 0, 'triangle', 1650);
@@ -411,7 +380,6 @@ class SoundEngine {
     }
   }
 
-  // Hiệu ứng chung (đã tắt âm thanh khi kích chuột)
   click() {}
   wrong() { this._tone(210, 'sawtooth', 0.12, 0.09, 0, 140); }
   match() {
@@ -425,7 +393,6 @@ class SoundEngine {
     );
   }
 
-  // Hiệu ứng riêng cho từng trò chơi
   snapPiece() {
     this._tone(420, 'triangle', 0.06, 0.12, 0, 660);
     this._tone(880, 'sine', 0.09, 0.1, 0.04, 1120);
@@ -452,14 +419,19 @@ class SoundEngine {
     this._tone(420, 'triangle', 0.05, 0.08, 0.05, 580);
     this._tone(580, 'triangle', 0.06, 0.08, 0.1, 740);
   }
-  radarScan() {
-    this._tone(920, 'sine', 0.18, 0.08, 0, 1280);
-    this._tone(1280, 'sine', 0.16, 0.07, 0.14, 920);
+  pathLight(stepIdx) {
+    const base = 360 + (stepIdx % 12) * 32;
+    this._tone(base, 'sine', 0.09, 0.06, 0, base + 40);
   }
-  missWater() { this._tone(230, 'sine', 0.18, 0.08, 0.02, 95); }
-  hit() {
-    this._tone(180, 'sawtooth', 0.22, 0.16, 0, 60);
-    this._tone(520, 'square', 0.1, 0.1, 0.03, 280);
+  pathStep(stepIdx) {
+    const scale = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
+    const freq = scale[stepIdx % scale.length];
+    this._softNote(freq, 0.18, 0.12, 0, 'triangle', 2400);
+  }
+  oddPop(stageIdx = 0) {
+    const base = 580 + (stageIdx % 10) * 35;
+    this._tone(base, 'sine', 0.07, 0.12, 0, base * 1.32);
+    this._tone(base * 1.5, 'triangle', 0.08, 0.08, 0.03);
   }
 }
 
@@ -489,7 +461,9 @@ const GAME_CATALOG = [
   { id: 'water_sort', title: 'Đổ Ống Màu', defaultDiff: 'easy', defaultDuration: 240 },
   { id: 'unblock', title: 'Tìm Lối Thoát', defaultDiff: 'medium', defaultDuration: 180 },
   { id: 'pokemon_link', title: 'Pikachu Hoa Quả', defaultDiff: 'easy', defaultDuration: 240 },
-  { id: 'battleship', title: 'Hải Chiến 1v1', defaultDiff: 'medium', defaultDuration: 180 },
+  { id: 'path_maze', title: 'Lối Đi Ánh Sáng', defaultDiff: 'medium', defaultDuration: 180, defaultShowSeconds: 3 },
+  { id: 'proverb_scramble', title: 'Giải Mã Ca Dao & Thơ', defaultDiff: 'easy', defaultDuration: 240, defaultQuestionCount: 5 },
+  { id: 'odd_one_out', title: 'Tìm Kẻ Lạc Loài', defaultDiff: 'easy', defaultDuration: 150 },
 ];
 
 const GAME_RULES = {
@@ -529,18 +503,34 @@ const GAME_RULES = {
       { label: 'Gợi ý & Đảo bảng', desc: 'Dùng Gợi ý khi bí nước hoặc Đảo bảng để xáo lại các ô còn lại.' },
     ],
   },
-  battleship: {
-    goal: 'Tìm và đánh chìm toàn bộ hạm đội tàu ẩn giấu trên lưới đại dương 7×7.',
+  path_maze: {
+    goal: 'Ghi nhớ con đường ánh sáng nối từ START đến EXIT trước khi tắt đèn, rồi bấm lần lượt đúng thứ tự để thoát ải.',
     controls: [
-      { label: 'Khai hỏa', desc: 'Chạm từng ô biển để bắn; trúng tàu hiện lửa đỏ, hụt hiện chấm nước.' },
-      { label: 'Quét Radar (1 lần)', desc: 'Bật Radar rồi chọn 1 ô để dò vùng 3×3 xung quanh tìm tàu.' },
+      { label: 'Ghi nhớ nhanh', desc: 'Đường sáng chạy tuần tự từ START sang EXIT rồi tắt hẳn — không có nút gợi ý.' },
+      { label: 'Bấm đúng thứ tự', desc: 'Đi từng ô liền kề ngang/dọc theo đúng thứ tự; đúng ô sẽ bật sáng xanh Neon.' },
+      { label: 'Sai là đổi đề ngay', desc: 'Bấm nhầm ô hoặc sai thứ tự sẽ báo đỏ, hủy tiến độ và sinh con đường mới hoàn toàn.' },
+    ],
+  },
+  proverb_scramble: {
+    goal: 'Sắp xếp lại các tiếng bị xáo trộn để gõ chính xác câu ca dao, tục ngữ hoặc câu thơ Việt Nam trong thời gian giới hạn n giây.',
+    controls: [
+      { label: 'Gõ & bấm Submit (Enter)', desc: 'Không phân biệt hoa/thường, tự bỏ dấu cách thừa và dấu câu; gõ khớp từ nào thẻ từ sẽ sáng nhẹ.' },
+      { label: 'Bỏ qua / Đổi câu thoải mái', desc: 'Không giới hạn lượt bỏ qua; hệ thống tự rút câu dự phòng xấp xỉ độ dài và không lặp lại.' },
+      { label: 'Quy tắc hết giờ (n giây)', desc: 'Hoàn thành sớm ghi nhận thời gian chính xác 0.01s; hết giờ chưa xong sẽ tính đúng n giây tối đa.' },
+    ],
+  },
+  odd_one_out: {
+    goal: 'Tinh mắt phát hiện duy nhất 1 ô khác biệt (khác biểu tượng hoặc lệch tông màu nhẹ) trên bảng lưới để vượt qua đủ số màn mục tiêu.',
+    controls: [
+      { label: '2 thử thách xen kẽ', desc: 'Luân phiên giữa Biểu tượng tương đồng và Ô lệch tông màu sắc (độ lệch tinh tế dần ở các màn sau).' },
+      { label: 'Phản xạ tốc độ', desc: 'Bấm đúng ô lạc loài sẽ lóe xanh Neon và chuyển màn ngay lập tức (< 0.15s).' },
+      { label: 'Phạt khi bấm nhầm', desc: 'Bấm sai sẽ lóe đỏ, rung bảng, khóa thao tác 0.6s và cộng +2 giây phạt vào tổng thời gian vòng.' },
     ],
   },
 };
 
 const DIFF_LABELS = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
 
-// Kho ảnh mặc định đa dạng cho Xếp hình ghép mảnh (mỗi phòng mới luôn đổi đề)
 const PUZZLE_PRESET_IMAGES = [
   `data:image/svg+xml;utf8,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
@@ -622,7 +612,6 @@ const PUZZLE_PRESET_IMAGES = [
   )}`,
 ];
 
-// Avatar linh vật phong cách Cyber-Esports (tự nạp public/logo.png trên menu, fallback SVG)
 const LOGO_CANDIDATES = ['/logo.png?v=3', '/logo.png', '/logo.jpg', './logo.png'];
 
 const MascotLogo = ({ onClick, size = 104 }) => {
@@ -660,25 +649,18 @@ const MascotLogo = ({ onClick, size = 104 }) => {
           </defs>
           <circle cx="60" cy="60" r="56" fill="#0b1530" stroke="url(#cyberRing)" strokeWidth="4" />
           <circle cx="60" cy="60" r="47" fill="none" stroke="#facc15" strokeWidth="2" strokeDasharray="10 6" opacity="0.8" />
-          {/* Tóc dựng highlight neon */}
           <path d="M26 52 L34 22 L48 34 L58 15 L72 30 L88 24 L94 52 Z" fill="#1e1b4b" stroke="#22d3ee" strokeWidth="2" />
           <path d="M36 30 L45 38 M58 20 L62 34 M76 30 L84 36" stroke="#e879f9" strokeWidth="2.5" strokeLinecap="round" />
-          {/* Khuôn mặt */}
           <ellipse cx="60" cy="66" rx="25" ry="24" fill="#fde6d0" stroke="#1e293b" strokeWidth="2" />
-          {/* Băng đô đỏ mạch điện */}
           <path d="M32 50 Q60 40 88 50 L87 60 Q60 50 33 60 Z" fill="url(#bandana)" stroke="#fde047" strokeWidth="1.5" />
           <path d="M44 52 H56 M66 52 H78" stroke="#fef08a" strokeWidth="1.8" strokeDasharray="3 2" />
-          {/* Đuôi băng đô */}
           <path d="M33 54 L16 46 L24 58 L16 66 L33 58 Z" fill="#ef4444" />
-          {/* Mắt & nụ cười tự tin */}
           <ellipse cx="49" cy="67" rx="4.5" ry="5" fill="#1e1b4b" />
           <ellipse cx="71" cy="67" rx="4.5" ry="5" fill="#1e1b4b" />
           <circle cx="50.5" cy="65.5" r="1.8" fill="#ffffff" />
           <circle cx="72.5" cy="65.5" r="1.8" fill="#ffffff" />
           <path d="M48 78 Q60 87 72 78 Q60 82 48 78 Z" fill="#ffffff" stroke="#0f172a" strokeWidth="1.5" />
-          {/* Áo giáp đỏ */}
           <path d="M34 94 Q60 84 86 94 L92 112 H28 Z" fill="#dc2626" stroke="#38bdf8" strokeWidth="2" />
-          {/* Bóng đèn ý tưởng phát sáng */}
           <circle cx="96" cy="54" r="9" fill="#fde047" opacity="0.95" />
           <circle cx="96" cy="54" r="14" fill="#f59e0b" opacity="0.28" />
           <rect x="93" y="63" width="6" height="4" rx="1" fill="#94a3b8" />
@@ -695,20 +677,26 @@ const formatSeconds = (sec) => {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 };
 
-function compressUploadedImage(file, onDone) {
-  if (!file) return;
+const formatPreciseSeconds = (sec) => {
+  const val = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(val / 60);
+  const r = (val % 60).toFixed(2).padStart(5, '0');
+  return m > 0 ? `${String(m).padStart(2, '0')}:${r}` : `${val.toFixed(2)}s`;
+};
+
+function compressUploadedImage(file, callback) {
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
     img.onload = () => {
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
-      const maxDim = 540;
-      const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      onDone(canvas.toDataURL('image/jpeg', 0.8));
+      callback(canvas.toDataURL('image/jpeg', 0.8));
     };
     img.src = ev.target.result;
   };
@@ -724,6 +712,48 @@ function generateRoomPuzzleSeed(excludeSeed = null) {
 }
 
 // ============================================================================
+// 4B. CƠ CHẾ TÍNH ĐIỂM THEO THỨ HẠNG TỪNG VÒNG (RANK-BASED SCORING SYSTEM)
+// ============================================================================
+function calcRoundScore(totalActive, rank, isCompleted) {
+  if (totalActive <= 1) return isCompleted ? 1 : 0;
+  return Math.max(0, totalActive - rank);
+}
+
+function rankRoundPlayers(playerList) {
+  const list = [...playerList];
+  list.sort((a, b) => {
+    const aDone = (a.effectiveProgress ?? a.roundProgress ?? 0) >= 100;
+    const bDone = (b.effectiveProgress ?? b.roundProgress ?? 0) >= 100;
+    if (aDone !== bDone) return aDone ? -1 : 1;
+    if (aDone && bDone) {
+      const ta = a.effectiveFinishTime ?? a.roundFinishedTime ?? Number.MAX_SAFE_INTEGER;
+      const tb = b.effectiveFinishTime ?? b.roundFinishedTime ?? Number.MAX_SAFE_INTEGER;
+      if (ta !== tb) return ta - tb;
+      return (a.progressUpdatedAt || a.joinedAt || 0) - (b.progressUpdatedAt || b.joinedAt || 0);
+    }
+    const pa = a.effectiveProgress ?? a.roundProgress ?? 0;
+    const pb = b.effectiveProgress ?? b.roundProgress ?? 0;
+    if (pb !== pa) return pb - pa;
+    return (a.progressUpdatedAt || a.joinedAt || 0) - (b.progressUpdatedAt || b.joinedAt || 0);
+  });
+  return list;
+}
+
+function sortFinalPlayers(playerList) {
+  const list = [...playerList];
+  list.sort((a, b) => {
+    const sa = a.totalScore || 0;
+    const sb = b.totalScore || 0;
+    if (sb !== sa) return sb - sa;
+    const ta = a.totalTime || 0;
+    const tb = b.totalTime || 0;
+    if (ta !== tb) return ta - tb;
+    return (b.roundsCompleted || 0) - (a.roundsCompleted || 0);
+  });
+  return list;
+}
+
+// ============================================================================
 // 5. TRÒ 1: XẾP HÌNH GHÉP MẢNH (CANVAS 60FPS CÓ TAI LỒI/KHẮC LÕM + KHAY THOÁNG)
 // ============================================================================
 function drawJigsawPath(ctx, x, y, w, h, top, right, bottom, left) {
@@ -732,7 +762,6 @@ function drawJigsawPath(ctx, x, y, w, h, top, right, bottom, left) {
   ctx.beginPath();
   ctx.moveTo(x, y);
 
-  // Cạnh trên
   if (top === 0) {
     ctx.lineTo(x + w, y);
   } else {
@@ -746,7 +775,6 @@ function drawJigsawPath(ctx, x, y, w, h, top, right, bottom, left) {
     ctx.lineTo(x + w, y);
   }
 
-  // Cạnh phải
   if (right === 0) {
     ctx.lineTo(x + w, y + h);
   } else {
@@ -760,7 +788,6 @@ function drawJigsawPath(ctx, x, y, w, h, top, right, bottom, left) {
     ctx.lineTo(x + w, y + h);
   }
 
-  // Cạnh dưới
   if (bottom === 0) {
     ctx.lineTo(x, y + h);
   } else {
@@ -774,7 +801,6 @@ function drawJigsawPath(ctx, x, y, w, h, top, right, bottom, left) {
     ctx.lineTo(x, y + h);
   }
 
-  // Cạnh trái
   if (left === 0) {
     ctx.lineTo(x, y);
   } else {
@@ -828,7 +854,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
   }, [customImage, puzzleSeed]);
 
   const computeLayout = useCallback((w, h) => {
-    // Tối ưu tỉ lệ giữa khung ghép (trên) và khay mảnh ghép (dưới) sao cho không cuộn và không sát nhau
     const pad = 10;
     const trayRatio = dim === 8 ? 0.5 : dim === 6 ? 0.44 : 0.36;
     const availBoardH = Math.max(150, h * (1 - trayRatio) - pad * 2);
@@ -844,7 +869,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
   const initPieces = useCallback((layout) => {
     const { boardX, boardY, pieceSize, trayY, trayH, canvasW } = layout;
 
-    // Tạo hình tai lồi (+1) / khuyết lõm (-1) ăn khớp giữa các cạnh kề nhau
     const hEdges = Array.from({ length: dim + 1 }, (_, r) =>
       Array.from({ length: dim }, () => (r === 0 || r === dim ? 0 : Math.random() < 0.5 ? 1 : -1))
     );
@@ -858,7 +882,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
 
-    // Sắp xếp khay dưới thoáng: ở chế độ Khó (64 mảnh) dùng 16 cột × 4 hàng với khoảng cách rộng 1.46×
     const trayCols = dim === 8 ? 16 : dim === 6 ? 12 : 8;
     const trayRows = Math.ceil(totalPieces / trayCols);
     const trayPadX = 14;
@@ -866,7 +889,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
     const cellW = (canvasW - trayPadX * 2) / trayCols;
     const cellH = (trayH - trayPadY * 2) / trayRows;
 
-    // Thu nhẹ mảnh khi nằm trong khay (chế độ Khó) để tai lồi/lõm tách rõ, dễ nhìn; khi kéo lên sẽ nở về kích thước thật
     const maxTrayPiece = Math.min(cellW / 1.42, cellH / 1.42);
     const trayScale = Math.min(1, Math.max(0.56, maxTrayPiece / pieceSize));
 
@@ -915,14 +937,12 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
 
     ctx.clearRect(0, 0, canvasW, canvasH);
 
-    // Nền khung ghép trên
     ctx.fillStyle = '#071124';
     ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
     ctx.lineWidth = 2;
     ctx.fillRect(boardX, boardY, boardSize, boardSize);
     ctx.strokeRect(boardX, boardY, boardSize, boardSize);
 
-    // Lưới mờ hỗ trợ căn vị trí
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
     ctx.lineWidth = 1;
     for (let i = 1; i < dim; i++) {
@@ -936,7 +956,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
       ctx.stroke();
     }
 
-    // Ảnh gốc mờ khi bấm xem gợi ý
     if (showRefImg && img) {
       ctx.save();
       ctx.globalAlpha = 0.4;
@@ -944,7 +963,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
       ctx.restore();
     }
 
-    // Nền khay mảnh ghép phía dưới
     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
     ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
     ctx.lineWidth = 1.5;
@@ -953,7 +971,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
     ctx.fill();
     ctx.stroke();
 
-    // Vẽ các mảnh theo thứ tự zIndex (mảnh đã khóa vẽ dưới cùng)
     const sorted = [...piecesRef.current].sort((a, b) => {
       if (a.locked !== b.locked) return a.locked ? -1 : 1;
       return a.zIndex - b.zIndex;
@@ -1002,7 +1019,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
     });
   }, [dim, showRefImg]);
 
-  // Nạp ảnh & khởi tạo kích thước responsive
   useEffect(() => {
     setImgLoaded(false);
     const img = new Image();
@@ -1073,7 +1089,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
     const maxZ = Math.max(...piecesRef.current.map((x) => x.zIndex), 0) + 1;
     hit.zIndex = maxZ;
 
-    // Nếu đang ở trong khay thì phóng về kích thước thật quanh con trỏ
     const fullSize = layoutRef.current.pieceSize;
     if (hit.inTray) {
       hit.inTray = false;
@@ -1112,7 +1127,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
     const p = drag.piece;
     dragRef.current = null;
 
-    // Chạm nhanh 2 mảnh rời nhau để hoán đổi
     if (!drag.moved) {
       if (selectedIdRef.current !== null && selectedIdRef.current !== p.id) {
         const other = piecesRef.current.find((x) => x.id === selectedIdRef.current && !x.locked);
@@ -1134,7 +1148,6 @@ function JigsawGame({ difficulty = 'easy', customImage = null, puzzleSeed = 0, o
       selectedIdRef.current = null;
     }
 
-    // Kiểm tra hút khớp vào đúng vị trí trên khung
     const snapDist = Math.max(18, layoutRef.current.pieceSize * 0.38);
     if (Math.hypot(p.x - p.targetX, p.y - p.targetY) <= snapDist) {
       p.x = p.targetX;
@@ -1265,7 +1278,6 @@ function MemoryGame({ difficulty = 'medium', puzzleSeed = 0, onComplete, onProgr
   const handleCardClick = (idx) => {
     if (solved || cards[idx].matched || openIndices.includes(idx)) return;
 
-    // Nếu đang có 2 thẻ mở chưa kịp úp -> úp ngay lập tức để người chơi bấm liên tục không bị khựng
     let currentOpen = openIndices;
     if (currentOpen.length >= 2) {
       if (flipBackTimerRef.current) clearTimeout(flipBackTimerRef.current);
@@ -1370,7 +1382,6 @@ function createWaterSortTubes(numColors) {
     for (let k = 0; k < 4; k++) pool.push(c.id);
   });
 
-  // Xáo trộn có kiểm tra chống vón cục (không để sẵn ống nào đồng nhất cả 4 tầng hoặc quá nhiều cặp liền kề)
   let bestTubes = null;
   for (let attempt = 0; attempt < 25; attempt++) {
     const arr = [...pool];
@@ -1387,7 +1398,7 @@ function createWaterSortTubes(numColors) {
       for (let k = 1; k < 4; k++) if (slice[k] === slice[k - 1]) clumped++;
       tubes.push(slice);
     }
-    tubes.push([], []); // Giữ 2 ống trống xoay xở hợp lý
+    tubes.push([], []);
     bestTubes = tubes;
     if (!preSolved && clumped <= Math.floor(numColors * 0.8)) break;
   }
@@ -1454,7 +1465,6 @@ function WaterSortGame({ difficulty = 'easy', puzzleSeed = 0, onComplete, onProg
       return;
     }
 
-    // Đếm số tầng cùng màu liên tiếp trên miệng ống nguồn để rót 1 lượt
     let pourAmt = 0;
     for (let i = from.length - 1; i >= 0; i--) {
       if (from[i] === topColor) pourAmt++;
@@ -1550,7 +1560,6 @@ function WaterSortGame({ difficulty = 'easy', puzzleSeed = 0, onComplete, onProg
                   : 'border-slate-500/70 hover:border-slate-300'
               }`}
             >
-              {/* Miệng ống thủy tinh */}
               <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-[112%] h-2 rounded-full bg-slate-400/40 border border-slate-300/40 pointer-events-none" />
               {tube.map((colorId, ci) => (
                 <div
@@ -1618,48 +1627,49 @@ const UNBLOCK_LEVELS = {
   ],
   medium: [
     [
+      { id: 'target', r: 2, c: 0, len: 2, dir: 'h' },
+      { id: 'b1', r: 1, c: 2, len: 2, dir: 'v' },
+      { id: 'b2', r: 0, c: 3, len: 3, dir: 'v' },
+      { id: 'b3', r: 3, c: 1, len: 3, dir: 'h' },
+      { id: 'b4', r: 1, c: 4, len: 3, dir: 'v' },
+      { id: 'b5', r: 4, c: 3, len: 2, dir: 'h' },
+      { id: 'b6', r: 0, c: 0, len: 2, dir: 'h' },
+      { id: 'b7', r: 4, c: 0, len: 2, dir: 'v' },
+      { id: 'b8', r: 5, c: 1, len: 2, dir: 'h' },
+    ],
+    [
       { id: 'target', r: 2, c: 1, len: 2, dir: 'h' },
-      { id: 'b1', r: 0, c: 1, len: 2, dir: 'h' },
-      { id: 'b2', r: 2, c: 0, len: 2, dir: 'v' },
-      { id: 'b3', r: 0, c: 3, len: 3, dir: 'v' },
-      { id: 'b4', r: 3, c: 2, len: 2, dir: 'h' },
-      { id: 'b5', r: 1, c: 5, len: 3, dir: 'v' },
-      { id: 'b6', r: 4, c: 4, len: 2, dir: 'h' },
-      { id: 'b7', r: 5, c: 2, len: 3, dir: 'h' },
-      { id: 'b8', r: 0, c: 4, len: 2, dir: 'v' },
+      { id: 'b1', r: 0, c: 3, len: 3, dir: 'v' },
+      { id: 'b2', r: 3, c: 2, len: 2, dir: 'h' },
+      { id: 'b3', r: 1, c: 4, len: 3, dir: 'v' },
+      { id: 'b4', r: 4, c: 3, len: 2, dir: 'h' },
+      { id: 'b5', r: 0, c: 0, len: 3, dir: 'v' },
+      { id: 'b6', r: 0, c: 4, len: 2, dir: 'h' },
+      { id: 'b7', r: 5, c: 1, len: 3, dir: 'h' },
+      { id: 'b8', r: 3, c: 5, len: 3, dir: 'v' },
     ],
     [
       { id: 'target', r: 2, c: 0, len: 2, dir: 'h' },
       { id: 'b1', r: 1, c: 2, len: 2, dir: 'v' },
-      { id: 'b2', r: 0, c: 2, len: 2, dir: 'h' },
-      { id: 'b3', r: 0, c: 4, len: 3, dir: 'v' },
-      { id: 'b4', r: 3, c: 2, len: 3, dir: 'h' },
-      { id: 'b5', r: 4, c: 0, len: 2, dir: 'v' },
-      { id: 'b6', r: 3, c: 5, len: 3, dir: 'v' },
-      { id: 'b7', r: 5, c: 3, len: 2, dir: 'h' },
-      { id: 'b8', r: 1, c: 0, len: 2, dir: 'h' },
+      { id: 'b2', r: 3, c: 1, len: 2, dir: 'h' },
+      { id: 'b3', r: 1, c: 3, len: 2, dir: 'v' },
+      { id: 'b4', r: 0, c: 4, len: 3, dir: 'v' },
+      { id: 'b5', r: 3, c: 4, len: 2, dir: 'h' },
+      { id: 'b6', r: 4, c: 0, len: 2, dir: 'v' },
+      { id: 'b7', r: 4, c: 3, len: 2, dir: 'h' },
+      { id: 'b8', r: 5, c: 1, len: 3, dir: 'h' },
+      { id: 'b9', r: 0, c: 1, len: 2, dir: 'h' },
     ],
     [
       { id: 'target', r: 2, c: 1, len: 2, dir: 'h' },
-      { id: 'b1', r: 1, c: 3, len: 2, dir: 'v' },
-      { id: 'b2', r: 3, c: 3, len: 3, dir: 'h' },
-      { id: 'b3', r: 0, c: 5, len: 3, dir: 'v' },
-      { id: 'b4', r: 0, c: 2, len: 2, dir: 'h' },
-      { id: 'b5', r: 4, c: 4, len: 2, dir: 'v' },
-      { id: 'b6', r: 5, c: 1, len: 2, dir: 'h' },
-      { id: 'b7', r: 1, c: 0, len: 3, dir: 'v' },
-      { id: 'b8', r: 3, c: 1, len: 2, dir: 'v' },
-    ],
-    [
-      { id: 'target', r: 2, c: 0, len: 2, dir: 'h' },
-      { id: 'b1', r: 0, c: 2, len: 3, dir: 'v' },
-      { id: 'b2', r: 3, c: 2, len: 2, dir: 'h' },
-      { id: 'b3', r: 1, c: 4, len: 3, dir: 'v' },
+      { id: 'b1', r: 0, c: 3, len: 3, dir: 'v' },
+      { id: 'b2', r: 3, c: 2, len: 3, dir: 'h' },
+      { id: 'b3', r: 1, c: 5, len: 3, dir: 'v' },
       { id: 'b4', r: 4, c: 3, len: 2, dir: 'h' },
-      { id: 'b5', r: 0, c: 3, len: 3, dir: 'h' },
-      { id: 'b6', r: 3, c: 5, len: 2, dir: 'v' },
-      { id: 'b7', r: 0, c: 0, len: 2, dir: 'v' },
-      { id: 'b8', r: 5, c: 3, len: 2, dir: 'h' },
+      { id: 'b5', r: 5, c: 4, len: 2, dir: 'h' },
+      { id: 'b6', r: 0, c: 0, len: 2, dir: 'v' },
+      { id: 'b7', r: 4, c: 0, len: 2, dir: 'v' },
+      { id: 'b8', r: 0, c: 4, len: 2, dir: 'h' },
     ],
   ],
   hard: [
@@ -1854,7 +1864,6 @@ function UnblockSlidingGame({ difficulty = 'medium', puzzleSeed = 0, onComplete,
       </div>
 
       <div className="relative w-full">
-        {/* Cổng LỐI RA bên phải hàng 3 (index 2) */}
         <div
           className="absolute -right-7 top-[33.333%] h-[16.666%] flex items-center text-[10px] font-black text-emerald-400 tracking-tighter animate-pulse pointer-events-none"
         >
@@ -1865,17 +1874,14 @@ function UnblockSlidingGame({ difficulty = 'medium', puzzleSeed = 0, onComplete,
           ref={boardRef}
           className="relative w-full aspect-square bg-slate-950 rounded-2xl border-2 border-cyan-500/40 overflow-hidden touch-none"
         >
-          {/* Lưới nền 6×6 */}
           <div className="absolute inset-0 grid grid-cols-6 grid-rows-6 pointer-events-none">
             {Array.from({ length: 36 }).map((_, i) => (
               <div key={i} className="border border-slate-800/70" />
             ))}
           </div>
 
-          {/* Vạch phát sáng lối thoát */}
           <div className="absolute right-0 top-[33.333%] w-1.5 h-[16.666%] bg-emerald-400 shadow-[0_0_12px_#34d399] pointer-events-none" />
 
-          {/* Các khối vật cản & Phi Cơ Đỏ */}
           {blocks.map((b) => {
             const isTarget = b.id === 'target';
             const style = {
@@ -2209,155 +2215,1237 @@ function PokemonLinkGame({ difficulty = 'easy', puzzleSeed = 0, onComplete, onPr
 }
 
 // ============================================================================
-// 10. TRÒ 6: HẢI CHIẾN 1v1 (BATTLESHIP 7×7)
+// 10. TRÒ 6: LỐI ĐI ÁNH SÁNG (PATH MEMORY MAZE - RANDOM SELF-AVOIDING WALK)
 // ============================================================================
-function generateFleet7x7(difficulty) {
-  const sizes = difficulty === 'easy' ? [4, 3, 2] : difficulty === 'medium' ? [4, 3, 2, 2] : [4, 3, 3, 2, 2];
-  const grid = Array(49).fill(0);
-  const ships = [];
-  sizes.forEach((size, si) => {
-    let placed = false;
-    let guard = 0;
-    while (!placed && guard < 300) {
-      guard++;
-      const horiz = Math.random() < 0.5;
-      const r = Math.floor(Math.random() * (horiz ? 7 : 8 - size));
-      const c = Math.floor(Math.random() * (horiz ? 8 - size : 7));
-      const cells = [];
-      let clash = false;
-      for (let k = 0; k < size; k++) {
-        const idx = (r + (horiz ? 0 : k)) * 7 + (c + (horiz ? k : 0));
-        if (grid[idx] !== 0) { clash = true; break; }
-        cells.push(idx);
+function generateSelfAvoidingPath(dim, minLen, maxLen, seedVal, excludeSignature = '') {
+  let s = (Math.abs(Number(seedVal) || 24681) * 2654435761) >>> 0;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  const dirs = [
+    [0, 1],
+    [1, 0],
+    [-1, 0],
+    [0, -1],
+  ];
+
+  const toSig = (path) => path.map((p) => `${p.r},${p.c}`).join('|');
+
+  const tryWalk = (preferTurns) => {
+    const startR = Math.floor(rand() * dim);
+    const visited = Array.from({ length: dim }, () => Array(dim).fill(false));
+    const path = [{ r: startR, c: 0 }];
+    visited[startR][0] = true;
+    let ops = 0;
+    const maxOps = dim <= 5 ? 600 : dim <= 7 ? 1800 : 3200;
+
+    const dfs = (r, c, prevDirIdx) => {
+      ops++;
+      if (ops > maxOps) return false;
+
+      if (c === dim - 1 && path.length >= minLen && path.length <= maxLen) {
+        return true;
       }
-      if (!clash) {
-        cells.forEach((idx) => (grid[idx] = si + 1));
-        ships.push({ id: si + 1, size, cells });
-        placed = true;
+      if (path.length >= maxLen) return false;
+
+      const remain = maxLen - path.length;
+      if (dim - 1 - c > remain) return false;
+
+      const candidates = [];
+      for (let d = 0; d < 4; d++) {
+        const nr = r + dirs[d][0];
+        const nc = c + dirs[d][1];
+        if (nr < 0 || nr >= dim || nc < 0 || nc >= dim || visited[nr][nc]) continue;
+        if (nc === dim - 1 && path.length + 1 < minLen) continue;
+        if (nc === 0 && path.length > 2) continue;
+
+        let adjVisited = 0;
+        for (let k = 0; k < 4; k++) {
+          const ar = nr + dirs[k][0];
+          const ac = nc + dirs[k][1];
+          if (ar >= 0 && ar < dim && ac >= 0 && ac < dim && visited[ar][ac]) adjVisited++;
+        }
+        if (adjVisited > 1) continue;
+
+        let weight = rand();
+        if (preferTurns && prevDirIdx !== -1 && d !== prevDirIdx) weight += 0.35;
+        if (!preferTurns && prevDirIdx !== -1 && d === prevDirIdx) weight += 0.35;
+        if (d === 0 && path.length >= minLen - 2) weight += 0.4;
+        candidates.push({ nr, nc, d, weight });
       }
+
+      candidates.sort((a, b) => b.weight - a.weight);
+
+      for (let i = 0; i < candidates.length; i++) {
+        const { nr, nc, d } = candidates[i];
+        visited[nr][nc] = true;
+        path.push({ r: nr, c: nc });
+        if (dfs(nr, nc, d)) return true;
+        path.pop();
+        visited[nr][nc] = false;
+      }
+      return false;
+    };
+
+    if (dfs(startR, 0, -1)) return path;
+    return null;
+  };
+
+  const preferTurns = dim >= 7;
+  for (let attempt = 0; attempt < 90; attempt++) {
+    const res = tryWalk(preferTurns);
+    if (res && toSig(res) !== excludeSignature) {
+      return res;
     }
-  });
-  return { grid, ships };
+  }
+
+  const fallback = [];
+  let r = Math.floor(rand() * dim);
+  let c = 0;
+  fallback.push({ r, c });
+  const stepDir = r < dim / 2 ? 1 : -1;
+  while (c < dim - 1) {
+    if (fallback.length < minLen - (dim - 1 - c) && r + stepDir >= 0 && r + stepDir < dim) {
+      r += stepDir;
+      fallback.push({ r, c });
+    }
+    c += 1;
+    fallback.push({ r, c });
+  }
+  return fallback;
 }
 
-function BattleshipGame({ difficulty = 'medium', puzzleSeed = 0, onComplete, onProgress }) {
-  const [{ grid, ships }, setFleet] = useState(() => generateFleet7x7(difficulty));
-  const [shots, setShots] = useState({});
-  const [radarLeft, setRadarLeft] = useState(1);
-  const [radarMode, setRadarMode] = useState(false);
-  const [radarHints, setRadarHints] = useState([]);
-  const [finished, setFinished] = useState(false);
+function PathMemoryMazeGame({ difficulty = 'medium', showSeconds = null, puzzleSeed = 0, onComplete, onProgress }) {
+  const cfg = useMemo(() => {
+    const base =
+      difficulty === 'easy'
+        ? { dim: 5, minLen: 7, maxLen: 9, defaultShowSec: 3.5 }
+        : difficulty === 'hard'
+        ? { dim: 9, minLen: 18, maxLen: 24, defaultShowSec: 2.5 }
+        : { dim: 7, minLen: 12, maxLen: 15, defaultShowSec: 3.0 };
+    const sec = Number(showSeconds) > 0 ? Number(showSeconds) : base.defaultShowSec;
+    return {
+      dim: base.dim,
+      minLen: base.minLen,
+      maxLen: base.maxLen,
+      showMs: Math.max(500, Math.round(sec * 1000)),
+    };
+  }, [difficulty, showSeconds]);
 
+  const [attemptNo, setAttemptNo] = useState(0);
+  const [path, setPath] = useState(() =>
+    generateSelfAvoidingPath(cfg.dim, cfg.minLen, cfg.maxLen, (Number(puzzleSeed) || 1) + 11)
+  );
+  const [phase, setPhase] = useState('memorize');
+  const [revealedCount, setRevealedCount] = useState(0);
+  const [memorizeTimeLeft, setMemorizeTimeLeft] = useState(cfg.showMs);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [wrongCellKey, setWrongCellKey] = useState(null);
+  const [shakeBoard, setShakeBoard] = useState(false);
+
+  const timersRef = useRef([]);
+  const countdownRef = useRef(null);
+  const prevSigRef = useRef('');
+  const onProgressRef = useRef(onProgress);
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
+  useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current = [];
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+  }, []);
+
+  const startMemorizePhase = useCallback(
+    (targetPath) => {
+      clearTimers();
+      setPhase('memorize');
+      setStepIndex(0);
+      setWrongCellKey(null);
+      setShakeBoard(false);
+      setRevealedCount(0);
+      setMemorizeTimeLeft(cfg.showMs);
+      onProgressRef.current?.(0);
+
+      const revealSpan = Math.floor(cfg.showMs * 0.65);
+      const stepDelay = Math.max(40, Math.floor(revealSpan / Math.max(1, targetPath.length)));
+
+      targetPath.forEach((_, idx) => {
+        const tid = setTimeout(() => {
+          setRevealedCount(idx + 1);
+          sfx.pathLight(idx);
+        }, 120 + idx * stepDelay);
+        timersRef.current.push(tid);
+      });
+
+      const startedAt = Date.now();
+      countdownRef.current = setInterval(() => {
+        const left = Math.max(0, cfg.showMs - (Date.now() - startedAt));
+        setMemorizeTimeLeft(left);
+        if (left <= 0 && countdownRef.current) {
+          clearInterval(countdownRef.current);
+          countdownRef.current = null;
+        }
+      }, 50);
+
+      const endTid = setTimeout(() => {
+        if (countdownRef.current) {
+          clearInterval(countdownRef.current);
+          countdownRef.current = null;
+        }
+        setMemorizeTimeLeft(0);
+        setRevealedCount(0);
+        setPhase('input');
+      }, cfg.showMs);
+      timersRef.current.push(endTid);
+    },
+    [cfg.showMs, clearTimers]
+  );
+
+  useEffect(() => {
+    const fresh = generateSelfAvoidingPath(
+      cfg.dim,
+      cfg.minLen,
+      cfg.maxLen,
+      (Number(puzzleSeed) || 1) * 13 + cfg.dim * 7,
+      prevSigRef.current
+    );
+    prevSigRef.current = fresh.map((p) => `${p.r},${p.c}`).join('|');
+    setPath(fresh);
+    setAttemptNo(0);
+    startMemorizePhase(fresh);
+    return () => clearTimers();
+  }, [cfg.dim, cfg.minLen, cfg.maxLen, puzzleSeed, startMemorizePhase, clearTimers]);
+
+  const pathOrderMap = useMemo(() => {
+    const map = new Map();
+    path.forEach((p, idx) => map.set(`${p.r}-${p.c}`, idx));
+    return map;
+  }, [path]);
+
+  const startCell = path[0];
+  const exitCell = path[path.length - 1];
+
+  const handleCellClick = (r, c) => {
+    if (phase !== 'input') return;
+
+    const expected = path[stepIndex];
+    if (expected && expected.r === r && expected.c === c) {
+      const nextStep = stepIndex + 1;
+      setStepIndex(nextStep);
+      sfx.pathStep(stepIndex);
+
+      const pct = Math.round((nextStep / path.length) * 100);
+      onProgressRef.current?.(pct);
+
+      if (nextStep >= path.length) {
+        setPhase('won');
+        sfx.win();
+        onProgressRef.current?.(100);
+        onCompleteRef.current?.();
+      }
+    } else {
+      clearTimers();
+      sfx.wrong();
+      setPhase('error');
+      setWrongCellKey(`${r}-${c}`);
+      setShakeBoard(true);
+      setStepIndex(0);
+      onProgressRef.current?.(0);
+
+      const nextAttempt = attemptNo + 1;
+      setAttemptNo(nextAttempt);
+
+      const t1 = setTimeout(() => setShakeBoard(false), 450);
+      const t2 = setTimeout(() => {
+        const nextPath = generateSelfAvoidingPath(
+          cfg.dim,
+          cfg.minLen,
+          cfg.maxLen,
+          (Number(puzzleSeed) || 1) + nextAttempt * 997 + Date.now(),
+          prevSigRef.current
+        );
+        prevSigRef.current = nextPath.map((p) => `${p.r},${p.c}`).join('|');
+        setPath(nextPath);
+        startMemorizePhase(nextPath);
+      }, 780);
+      timersRef.current.push(t1, t2);
+    }
+  };
+
+  const maxBoardWidth = cfg.dim === 5 ? 'max-w-[390px]' : cfg.dim === 7 ? 'max-w-[450px]' : 'max-w-[495px]';
+  const memorizePct = Math.max(0, Math.min(100, (memorizeTimeLeft / cfg.showMs) * 100));
+
+  return (
+    <div className={`flex flex-col items-center w-full ${maxBoardWidth} mx-auto select-none`}>
+      <style>{`
+        @keyframes mazeShake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-6px); }
+          40% { transform: translateX(6px); }
+          60% { transform: translateX(-4px); }
+          80% { transform: translateX(4px); }
+        }
+        .animate-maze-shake { animation: mazeShake 0.36s ease-in-out; }
+      `}</style>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 w-full mb-2">
+        <span className="text-xs font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+          Bước: {stepIndex} / {path.length}
+        </span>
+        <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          Lưới {cfg.dim}×{cfg.dim} • Thử lại: {attemptNo}
+        </span>
+      </div>
+
+      <div
+        className={`w-full mb-2.5 px-3 py-2 rounded-xl border transition-all duration-200 ${
+          phase === 'memorize'
+            ? 'bg-cyan-500/15 border-cyan-400/60 text-cyan-200'
+            : phase === 'input'
+            ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-300'
+            : phase === 'error'
+            ? 'bg-rose-500/20 border-rose-500 text-rose-300'
+            : 'bg-amber-500/20 border-amber-400 text-amber-200'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-black">
+          <span>
+            {phase === 'memorize' && '👀 ĐANG HIỆN ĐƯỜNG ĐI — GHI NHỚ NGAY!'}
+            {phase === 'input' && '🏃 LƯỢT CỦA BẠN — BẤM THEO THỨ TỰ!'}
+            {phase === 'error' && '❌ SAI ĐƯỜNG! ĐANG ĐỔI ĐỀ MỚI...'}
+            {phase === 'won' && '🏆 ĐÃ CHẠM CỔNG EXIT — HOÀN THÀNH!'}
+          </span>
+          {phase === 'memorize' && (
+            <span className="shrink-0 font-mono text-amber-300">
+              {(memorizeTimeLeft / 1000).toFixed(1)}s
+            </span>
+          )}
+        </div>
+        {phase === 'memorize' && (
+          <div className="w-full h-1.5 rounded-full bg-slate-900/90 mt-1.5 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-cyan-400 via-sky-300 to-amber-300 transition-[width] duration-75"
+              style={{ width: `${memorizePct}%` }}
+            />
+          </div>
+        )}
+      </div>
+
+      <div
+        className={`grid w-full ${cfg.dim === 9 ? 'gap-1' : 'gap-1.5'} p-2.5 rounded-2xl bg-[#060d19] border-2 transition-colors duration-200 ${
+          shakeBoard ? 'animate-maze-shake border-rose-500 shadow-[0_0_24px_rgba(239,68,68,0.65)]' : 'border-cyan-500/35'
+        }`}
+        style={{ gridTemplateColumns: `repeat(${cfg.dim}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: cfg.dim }).map((_, r) =>
+          Array.from({ length: cfg.dim }).map((__, c) => {
+            const key = `${r}-${c}`;
+            const orderIdx = pathOrderMap.has(key) ? pathOrderMap.get(key) : -1;
+            const isStart = startCell && startCell.r === r && startCell.c === c;
+            const isExit = exitCell && exitCell.r === r && exitCell.c === c;
+            const isMemorizeLit = phase === 'memorize' && orderIdx !== -1 && orderIdx < revealedCount;
+            const isStepped = (phase === 'input' || phase === 'won') && orderIdx !== -1 && orderIdx < stepIndex;
+            const isWrong = phase === 'error' && wrongCellKey === key;
+            const locked = phase !== 'input';
+
+            const labelSize = cfg.dim === 9 ? 'text-[8px]' : cfg.dim === 7 ? 'text-[9px]' : 'text-[10px]';
+
+            return (
+              <button
+                key={key}
+                type="button"
+                disabled={locked}
+                onClick={() => handleCellClick(r, c)}
+                style={
+                  isWrong
+                    ? {
+                        backgroundColor: '#ef4444',
+                        borderColor: '#fecaca',
+                        boxShadow: '0 0 20px #ef4444, inset 0 0 10px rgba(255,255,255,0.6)',
+                      }
+                    : isStepped
+                    ? {
+                        backgroundColor: '#10b981',
+                        borderColor: '#a7f3d0',
+                        boxShadow: '0 0 16px rgba(16,185,129,0.85), inset 0 0 8px rgba(255,255,255,0.45)',
+                      }
+                    : isMemorizeLit
+                    ? {
+                        backgroundColor: '#22d3ee',
+                        borderColor: '#ffffff',
+                        boxShadow: '0 0 18px rgba(34,211,238,0.9), inset 0 0 8px rgba(255,255,255,0.6)',
+                      }
+                    : undefined
+                }
+                className={`aspect-square rounded-lg border flex flex-col items-center justify-center font-black transition-all duration-150 ${
+                  isWrong
+                    ? 'scale-105 text-white z-10'
+                    : isStepped
+                    ? 'text-slate-950'
+                    : isMemorizeLit
+                    ? 'scale-[1.04] text-slate-950 z-10'
+                    : isStart
+                    ? 'bg-[#0b1930] border-cyan-400/75 text-cyan-300 hover:bg-slate-800/90'
+                    : isExit
+                    ? 'bg-[#0b1930] border-amber-400/75 text-amber-300 hover:bg-slate-800/90'
+                    : 'bg-[#0a1426] border-slate-800 text-slate-600 hover:border-cyan-500/40'
+                } ${locked ? 'cursor-not-allowed' : 'cursor-pointer active:scale-90'}`}
+              >
+                {isStart ? (
+                  <span className={`${labelSize} leading-none tracking-tight`}>START</span>
+                ) : isExit ? (
+                  <span className={`${labelSize} leading-none tracking-tight`}>EXIT</span>
+                ) : isMemorizeLit ? (
+                  <span className={`${labelSize} leading-none opacity-85`}>{orderIdx + 1}</span>
+                ) : isStepped ? (
+                  <span className={`${labelSize} leading-none`}>✓</span>
+                ) : null}
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 10B. TRÒ 7: GIẢI MÃ CA DAO TỤC NGỮ & THƠ VIỆT (PROVERB & POETRY SCRAMBLE)
+// ============================================================================
+const PROVERB_BANK = {
+  easy: [
+    { text: 'Ăn quả nhớ kẻ trồng cây', source: 'Tục ngữ Việt Nam' },
+    { text: 'Có công mài sắt có ngày nên kim', source: 'Tục ngữ Việt Nam' },
+    { text: 'Uống nước nhớ nguồn', source: 'Tục ngữ Việt Nam' },
+    { text: 'Lá lành đùm lá rách', source: 'Tục ngữ Việt Nam' },
+    { text: 'Ở hiền gặp lành', source: 'Tục ngữ Việt Nam' },
+    { text: 'Tốt gỗ hơn tốt nước sơn', source: 'Tục ngữ Việt Nam' },
+    { text: 'Tiên học lễ hậu học văn', source: 'Tục ngữ Việt Nam' },
+    { text: 'Không thầy đố mày làm nên', source: 'Tục ngữ Việt Nam' },
+    { text: 'Một cây làm chẳng nên non', source: 'Ca dao Việt Nam' },
+    { text: 'Đói cho sạch rách cho thơm', source: 'Tục ngữ Việt Nam' },
+    { text: 'Thương người như thể thương thân', source: 'Tục ngữ Việt Nam' },
+    { text: 'Lời nói chẳng mất tiền mua', source: 'Ca dao Việt Nam' },
+    { text: 'Học ăn học nói học gói học mở', source: 'Tục ngữ Việt Nam' },
+    { text: 'Gần mực thì đen gần đèn thì sáng', source: 'Tục ngữ Việt Nam' },
+    { text: 'Đi một ngày đàng học một sàng khôn', source: 'Tục ngữ Việt Nam' },
+    { text: 'Chớ thấy sóng cả mà ngã tay chèo', source: 'Tục ngữ Việt Nam' },
+    { text: 'Một con ngựa đau cả tàu bỏ cỏ', source: 'Tục ngữ Việt Nam' },
+    { text: 'Ăn trông nồi ngồi trông hướng', source: 'Tục ngữ Việt Nam' },
+    { text: 'Thất bại là mẹ thành công', source: 'Tục ngữ Việt Nam' },
+    { text: 'Cần cù bù thông minh', source: 'Tục ngữ Việt Nam' },
+    { text: 'Đoàn kết là sức mạnh', source: 'Tục ngữ Việt Nam' },
+    { text: 'Giấy rách phải giữ lấy lề', source: 'Tục ngữ Việt Nam' },
+    { text: 'Tích tiểu thành đại', source: 'Thành ngữ Việt Nam' },
+    { text: 'Nhanh như chớp', source: 'Thành ngữ Việt Nam' },
+  ],
+  medium: [
+    { text: 'Bầu ơi thương lấy bí cùng', source: 'Ca dao Việt Nam' },
+    { text: 'Trong đầm gì đẹp bằng sen', source: 'Ca dao Việt Nam' },
+    { text: 'Gần bùn mà chẳng hôi tanh mùi bùn', source: 'Ca dao Việt Nam' },
+    { text: 'Công cha như núi Thái Sơn', source: 'Ca dao Việt Nam' },
+    { text: 'Nhiễu điều phủ lấy giá gương', source: 'Ca dao Việt Nam' },
+    { text: 'Anh em như thể tay chân', source: 'Ca dao Việt Nam' },
+    { text: 'Thân em vừa trắng lại vừa tròn', source: 'Trích "Bánh trôi nước" – Hồ Xuân Hương' },
+    { text: 'Trăm năm trong cõi người ta', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Cỏ non xanh tận chân trời', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Quê hương là chùm khế ngọt', source: 'Trích "Quê hương" – Đỗ Trung Quân' },
+    { text: 'Tháp Mười đẹp nhất bông sen', source: 'Trích thơ Bảo Định Giang' },
+    { text: 'Đêm nay Bác không ngủ', source: 'Trích "Đêm nay Bác không ngủ" – Minh Huệ' },
+    { text: 'Sông núi nước Nam vua Nam ở', source: 'Trích "Nam quốc sơn hà" – Lý Thường Kiệt' },
+    { text: 'Bước tới Đèo Ngang bóng xế tà', source: 'Trích "Qua Đèo Ngang" – Bà Huyện Thanh Quan' },
+    { text: 'Mặt trời xuống biển như hòn lửa', source: 'Trích "Đoàn thuyền đánh cá" – Huy Cận' },
+    { text: 'Đoàn thuyền đánh cá lại ra khơi', source: 'Trích "Đoàn thuyền đánh cá" – Huy Cận' },
+    { text: 'Dù ai đi ngược về xuôi', source: 'Ca dao Việt Nam' },
+    { text: 'Gió đưa cành trúc la đà', source: 'Ca dao Việt Nam' },
+    { text: 'Cá không ăn muối cá ươn', source: 'Ca dao Việt Nam' },
+    { text: 'Cày đồng đang buổi ban trưa', source: 'Ca dao Việt Nam' },
+    { text: 'Ai ơi bưng bát cơm đầy', source: 'Ca dao Việt Nam' },
+    { text: 'Uống nước nhớ kẻ đào giếng', source: 'Tục ngữ Việt Nam' },
+    { text: 'Sông Mã xa rồi Tây Tiến ơi', source: 'Trích "Tây Tiến" – Quang Dũng' },
+    { text: 'Rừng xanh hoa chuối đỏ tươi', source: 'Trích "Việt Bắc" – Tố Hữu' },
+  ],
+  hard: [
+    { text: 'Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra', source: 'Ca dao Việt Nam' },
+    { text: 'Sông núi nước Nam vua Nam ở, rành rành định phận ở sách trời', source: 'Trích "Nam quốc sơn hà" – Lý Thường Kiệt' },
+    { text: 'Bước tới Đèo Ngang bóng xế tà, cỏ cây chen đá lá chen hoa', source: 'Trích "Qua Đèo Ngang" – Bà Huyện Thanh Quan' },
+    { text: 'Trải qua một cuộc bể dâu, những điều trông thấy mà đau đớn lòng', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Buồn trông cửa bể chiều hôm, thuyền ai thấp thoáng cánh buồm xa xa', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Sóng gợn tràng giang buồn điệp điệp, con thuyền xuôi mái nước song song', source: 'Trích "Tràng giang" – Huy Cận' },
+    { text: 'Rất đẹp hình anh lúc nắng chiều, bóng dài lên đỉnh dốc cheo leo', source: 'Trích "Lên Tây Bắc" – Tố Hữu' },
+    { text: 'Quê hương anh nước mặn đồng chua, làng tôi nghèo đất cày lên sỏi đá', source: 'Trích "Đồng chí" – Chính Hữu' },
+    { text: 'Đêm khuya văng vẳng trống canh dồn, trơ cái hồng nhan với nước non', source: 'Trích "Tự tình II" – Hồ Xuân Hương' },
+    { text: 'Ao thu lạnh lẽo nước trong veo, một chiếc thuyền câu bé tẻo teo', source: 'Trích "Câu cá mùa thu" – Nguyễn Khuyến' },
+    { text: 'Ta dại ta tìm nơi vắng vẻ, người khôn người đến chốn lao xao', source: 'Trích "Nhàn" – Nguyễn Bỉnh Khiêm' },
+    { text: 'Dốc lên khúc khuỷu dốc thăm thẳm, heo hút cồn mây súng ngửi trời', source: 'Trích "Tây Tiến" – Quang Dũng' },
+    { text: 'Ngoài thềm rơi chiếc lá đa, tiếng rơi rất mỏng như là rơi nghiêng', source: 'Trích "Đêm Côn Sơn" – Trần Đăng Khoa' },
+    { text: 'Mặt trời xuống biển như hòn lửa, sóng đã cài then đêm sập cửa', source: 'Trích "Đoàn thuyền đánh cá" – Huy Cận' },
+    { text: 'Đường vô xứ Nghệ quanh quanh, non xanh nước biếc như tranh họa đồ', source: 'Ca dao Việt Nam' },
+    { text: 'Gió đưa cành trúc la đà, tiếng chuông Trấn Vũ canh gà Thọ Xương', source: 'Ca dao Việt Nam' },
+    { text: 'Thiện căn ở tại lòng ta, chữ tâm kia mới bằng ba chữ tài', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Bây giờ mận mới hỏi đào, vườn hồng đã có ai vào hay chưa', source: 'Ca dao Việt Nam' },
+    { text: 'Người lên ngựa kẻ chia bào, rừng phong thu đã nhuốm màu quan san', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+    { text: 'Hôm nay trời nhẹ lên cao, tôi buồn không hiểu vì sao tôi buồn', source: 'Trích "Chiều" – Xuân Diệu' },
+    { text: 'Gió theo lối gió mây đường mây, dòng nước buồn thiu hoa bắp lay', source: 'Trích "Đây thôn Vĩ Dạ" – Hàn Mặc Tử' },
+    { text: 'Dữ dội và dịu êm, ồn ào và lặng lẽ, sông không hiểu nổi mình, sóng tìm ra tận bể', source: 'Trích bài thơ "Sóng" – Xuân Quỳnh' },
+    { text: 'Đứng bên ni đồng ngó bên tê đồng mênh mông bát ngát', source: 'Ca dao Việt Nam' },
+  ],
+};
+
+const PROVERB_MEDIUM_FINALE = {
+  poems: [
+    { text: 'Không có việc gì khó, chỉ sợ lòng không bền', source: 'Trích "Khuyên thanh niên" – Hồ Chí Minh' },
+    { text: 'Quê hương là chùm khế ngọt, cho con trèo hái mỗi ngày', source: 'Trích "Quê hương" – Đỗ Trung Quân' },
+    { text: 'Tháp Mười đẹp nhất bông sen, Việt Nam đẹp nhất có tên Bác Hồ', source: 'Trích thơ Bảo Định Giang' },
+    { text: 'Trong đầm gì đẹp bằng sen, lá xanh bông trắng lại chen nhị vàng', source: 'Ca dao Việt Nam' },
+    { text: 'Dù ai đi ngược về xuôi, nhớ ngày giỗ Tổ mùng mười tháng ba', source: 'Ca dao Việt Nam' },
+    { text: 'Cày đồng đang buổi ban trưa, mồ hôi thánh thót như mưa ruộng cày', source: 'Ca dao Việt Nam' },
+    { text: 'Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn', source: 'Ca dao Việt Nam' },
+    { text: 'Người ngắm trăng soi ngoài cửa sổ, trăng nhòm khe cửa ngắm nhà thơ', source: 'Trích "Ngắm trăng" – Hồ Chí Minh' },
+    { text: 'Thân em vừa trắng lại vừa tròn, bảy nổi ba chìm với nước non', source: 'Trích "Bánh trôi nước" – Hồ Xuân Hương' },
+    { text: 'Cỏ non xanh tận chân trời, cành lê trắng điểm một vài bông hoa', source: 'Trích "Truyện Kiều" – Nguyễn Du' },
+  ],
+  proverbs: [
+    { text: 'Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao', source: 'Ca dao Việt Nam' },
+    { text: 'Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau', source: 'Ca dao Việt Nam' },
+    { text: 'Chớ thấy sóng cả mà ngã tay chèo', source: 'Tục ngữ Việt Nam' },
+    { text: 'Đi một ngày đàng học một sàng khôn', source: 'Tục ngữ Việt Nam' },
+    { text: 'Kiến tha lâu cũng có ngày đầy tổ', source: 'Tục ngữ Việt Nam' },
+    { text: 'Nước chảy đá mòn, có chí thì nên', source: 'Tục ngữ Việt Nam' },
+    { text: 'Thua keo này ta bày keo khác', source: 'Tục ngữ Việt Nam' },
+    { text: 'Cái khó ló cái khôn, gian nan rèn chí lớn', source: 'Tục ngữ Việt Nam' },
+    { text: 'Ăn cỗ đi trước, lội nước theo sau', source: 'Tục ngữ Việt Nam' },
+    { text: 'Biết người biết ta, trăm trận trăm thắng', source: 'Thành ngữ – Binh pháp' },
+    { text: 'Uống nước nhớ nguồn, ăn quả nhớ kẻ trồng cây', source: 'Tục ngữ Việt Nam' },
+    { text: 'Chim có tổ người có tông, như cây có cội như sông có nguồn', source: 'Ca dao Việt Nam' },
+  ],
+};
+
+function hashSeedString(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h || 1;
+}
+
+function seededShuffleArray(arr, seedVal) {
+  const copy = [...arr];
+  let s = (Math.abs(Number(seedVal) || 1) * 2654435761) >>> 0;
+  for (let i = copy.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor((s / 4294967296) * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function extractCleanWords(text) {
+  return String(text || '')
+    .replace(/[.,!?;:"'“”‘’()[\]—–-]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function normalizeVietnameseSentence(text) {
+  return extractCleanWords(text)
+    .join(' ')
+    .toLowerCase()
+    .normalize('NFC');
+}
+
+function ProverbScrambleGame({
+  difficulty = 'easy',
+  questionCount = null,
+  puzzleSeed = 0,
+  playerId = 'guest',
+  timeLeft = 0,
+  onComplete,
+  onProgress,
+}) {
+  const bank = PROVERB_BANK[difficulty] || PROVERB_BANK.easy;
+  const defaultCount = difficulty === 'easy' ? 5 : difficulty === 'medium' ? 7 : 10;
+  const targetCount = Math.max(
+    1,
+    Math.min(bank.length, Number(questionCount) > 0 ? Math.floor(Number(questionCount)) : defaultCount)
+  );
+
+  const shuffledBank = useMemo(() => {
+    const roomShuffled = seededShuffleArray(bank, (Number(puzzleSeed) || 1) * 31 + targetCount);
+    const playerOrderSeed = hashSeedString(`${playerId}-${puzzleSeed}-${difficulty}`);
+    return seededShuffleArray(roomShuffled, playerOrderSeed).map((item, idx) => ({
+      ...item,
+      qid: `${difficulty}-${idx}`,
+      wordCount: extractCleanWords(item.text).length,
+      isFinale: false,
+    }));
+  }, [bank, difficulty, puzzleSeed, playerId, targetCount]);
+
+  const mediumFinaleConfig = useMemo(() => {
+    if (difficulty !== 'medium') {
+      return { count: 0, type: null, pool: [] };
+    }
+    const modeHash = hashSeedString(`${playerId}-${puzzleSeed}-medium-finale`);
+    const useTwoProverbs = targetCount >= 3 && modeHash % 2 === 1;
+    const type = useTwoProverbs ? 'proverbs' : 'poems';
+    const count = useTwoProverbs ? 2 : 1;
+    const rawPool = PROVERB_MEDIUM_FINALE[type];
+    const mixed = seededShuffleArray(rawPool, modeHash + 97).map((item, idx) => ({
+      ...item,
+      qid: `medium-finale-${type}-${idx}`,
+      wordCount: extractCleanWords(item.text).length,
+      isFinale: true,
+    }));
+    return { count, type, pool: mixed };
+  }, [difficulty, playerId, puzzleSeed, targetCount]);
+
+  const initialQuestion = useMemo(() => {
+    const isFirstFinale = mediumFinaleConfig.count > 0 && targetCount <= mediumFinaleConfig.count;
+    return isFirstFinale ? mediumFinaleConfig.pool[0] || shuffledBank[0] || null : shuffledBank[0] || null;
+  }, [mediumFinaleConfig, shuffledBank, targetCount]);
+
+  const [currentQ, setCurrentQ] = useState(() => initialQuestion);
+  const [solvedCount, setSolvedCount] = useState(0);
+  const [skippedCount, setSkippedCount] = useState(0);
+  const [inputValue, setInputValue] = useState('');
+  const [reshuffleCount, setReshuffleCount] = useState(0);
+  const [status, setStatus] = useState('idle');
+  const [shakeErr, setShakeErr] = useState(false);
+
+  const solvedIdsRef = useRef(new Set());
+  const usedIdsRef = useRef(new Set());
+  const inputRef = useRef(null);
+  const timerRef = useRef(null);
   const onProgressRef = useRef(onProgress);
   const onCompleteRef = useRef(onComplete);
   useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
   useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
 
   useEffect(() => {
-    setFleet(generateFleet7x7(difficulty));
-    setShots({});
-    setRadarLeft(1);
-    setRadarMode(false);
-    setRadarHints([]);
-    setFinished(false);
-  }, [difficulty, puzzleSeed]);
-
-  const totalShipCells = useMemo(() => ships.reduce((s, sh) => s + sh.size, 0), [ships]);
-  const hitCount = useMemo(() => Object.values(shots).filter((v) => v === 'hit').length, [shots]);
-  const sunkCount = useMemo(
-    () => ships.filter((sh) => sh.cells.every((c) => shots[c] === 'hit')).length,
-    [ships, shots]
-  );
+    if (timerRef.current) clearTimeout(timerRef.current);
+    solvedIdsRef.current = new Set();
+    usedIdsRef.current = new Set(initialQuestion ? [initialQuestion.qid] : []);
+    setCurrentQ(initialQuestion);
+    setSolvedCount(0);
+    setSkippedCount(0);
+    setInputValue('');
+    setReshuffleCount(0);
+    setStatus('idle');
+    setShakeErr(false);
+    onProgressRef.current?.(0);
+  }, [initialQuestion]);
 
   useEffect(() => {
-    onProgressRef.current?.(totalShipCells > 0 ? Math.round((hitCount / totalShipCells) * 100) : 0);
-  }, [hitCount, totalShipCells]);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
-  const handleFire = (idx) => {
-    if (finished) return;
-    if (radarMode && radarLeft > 0) {
-      sfx.radarScan();
-      const r = Math.floor(idx / 7);
-      const c = idx % 7;
-      const found = [];
-      for (let dr = -1; dr <= 1; dr++)
-        for (let dc = -1; dc <= 1; dc++) {
-          const nr = r + dr;
-          const nc = c + dc;
-          if (nr >= 0 && nr < 7 && nc >= 0 && nc < 7) {
-            const ni = nr * 7 + nc;
-            if (grid[ni] !== 0 && !shots[ni]) found.push(ni);
-          }
-        }
-      setRadarHints(found);
-      setRadarLeft(0);
-      setRadarMode(false);
-      return;
-    }
+  const pickNextQuestion = useCallback(
+    (matchLengthOf = null, nextSolvedIndex = solvedCount) => {
+      const shouldUseFinale =
+        mediumFinaleConfig.count > 0 &&
+        nextSolvedIndex >= targetCount - mediumFinaleConfig.count;
+      const activePool = shouldUseFinale ? mediumFinaleConfig.pool : shuffledBank;
 
-    if (shots[idx]) return;
-    const isHit = grid[idx] !== 0;
-    const nextShots = { ...shots, [idx]: isHit ? 'hit' : 'miss' };
-    setShots(nextShots);
-    setRadarHints((prev) => prev.filter((x) => x !== idx));
-
-    if (isHit) {
-      sfx.hit();
-      const hitsNow = Object.values(nextShots).filter((v) => v === 'hit').length;
-      if (hitsNow >= totalShipCells) {
-        setFinished(true);
-        sfx.win();
-        onProgressRef.current?.(100);
-        onCompleteRef.current?.();
+      let candidates = activePool.filter((q) => !usedIdsRef.current.has(q.qid));
+      if (candidates.length === 0) {
+        candidates = activePool.filter(
+          (q) => !solvedIdsRef.current.has(q.qid) && q.qid !== currentQ?.qid
+        );
+        usedIdsRef.current = new Set([...solvedIdsRef.current]);
       }
+      if (candidates.length === 0) return null;
+
+      let chosen = candidates[0];
+      if (matchLengthOf !== null) {
+        const sortedByLen = [...candidates].sort(
+          (a, b) => Math.abs(a.wordCount - matchLengthOf) - Math.abs(b.wordCount - matchLengthOf)
+        );
+        const topPool = sortedByLen.slice(0, Math.min(3, sortedByLen.length));
+        chosen = topPool[Math.floor(Math.random() * topPool.length)];
+      }
+      usedIdsRef.current.add(chosen.qid);
+      return chosen;
+    },
+    [shuffledBank, mediumFinaleConfig, targetCount, solvedCount, currentQ?.qid]
+  );
+
+  const scrambledChips = useMemo(() => {
+    if (!currentQ) return [];
+    const rawWords = extractCleanWords(currentQ.text);
+    const chipSeed = hashSeedString(
+      `${playerId}-${puzzleSeed}-${currentQ.qid}-${reshuffleCount}-${currentQ.text}`
+    );
+    let mixed = seededShuffleArray(
+      rawWords.map((w, idx) => ({ id: `${currentQ.qid}-${idx}`, word: w, lower: w.toLowerCase() })),
+      chipSeed
+    );
+    if (mixed.length > 1 && mixed.every((item, i) => item.word === rawWords[i])) {
+      mixed = [...mixed.slice(1), mixed[0]];
+    }
+    return mixed;
+  }, [currentQ, playerId, puzzleSeed, reshuffleCount]);
+
+  const matchedChipIds = useMemo(() => {
+    const typedWords = normalizeVietnameseSentence(inputValue).split(' ').filter(Boolean);
+    const counts = new Map();
+    typedWords.forEach((w) => counts.set(w, (counts.get(w) || 0) + 1));
+
+    const matched = new Set();
+    scrambledChips.forEach((chip) => {
+      const remain = counts.get(chip.lower) || 0;
+      if (remain > 0) {
+        matched.add(chip.id);
+        counts.set(chip.lower, remain - 1);
+      }
+    });
+    return matched;
+  }, [inputValue, scrambledChips]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!currentQ || status === 'correct' || status === 'done') return;
+
+    const userNorm = normalizeVietnameseSentence(inputValue);
+    const targetNorm = normalizeVietnameseSentence(currentQ.text);
+
+    if (userNorm && userNorm === targetNorm) {
+      sfx.match();
+      setStatus('correct');
+      setShakeErr(false);
+      solvedIdsRef.current.add(currentQ.qid);
+
+      const nextSolved = solvedCount + 1;
+      setSolvedCount(nextSolved);
+      const pct = Math.round((nextSolved / targetCount) * 100);
+      onProgressRef.current?.(pct);
+
+      timerRef.current = setTimeout(() => {
+        if (nextSolved >= targetCount) {
+          setStatus('done');
+          sfx.win();
+          onProgressRef.current?.(100);
+          onCompleteRef.current?.();
+        } else {
+          const nextQ = pickNextQuestion(null, nextSolved);
+          if (nextQ) setCurrentQ(nextQ);
+          setInputValue('');
+          setReshuffleCount(0);
+          setStatus('idle');
+          setTimeout(() => inputRef.current?.focus(), 30);
+        }
+      }, 1500);
     } else {
-      sfx.missWater();
+      sfx.wrong();
+      setStatus('wrong');
+      setShakeErr(false);
+      requestAnimationFrame(() => setShakeErr(true));
+      inputRef.current?.focus();
     }
   };
 
+  const handleSkipQuestion = () => {
+    if (!currentQ || status === 'correct' || status === 'done') return;
+    sfx.shuffleBoard();
+    const nextQ = pickNextQuestion(currentQ.wordCount, solvedCount);
+    if (nextQ) {
+      setCurrentQ(nextQ);
+      setSkippedCount((c) => c + 1);
+      setInputValue('');
+      setReshuffleCount(0);
+      setStatus('idle');
+      setShakeErr(false);
+      setTimeout(() => inputRef.current?.focus(), 30);
+    }
+  };
+
+  const handleReshuffleChips = () => {
+    if (status === 'correct' || status === 'done') return;
+    sfx.shuffleBoard();
+    setReshuffleCount((c) => c + 1);
+  };
+
+  const handleClearInput = () => {
+    if (status === 'correct' || status === 'done') return;
+    setInputValue('');
+    if (status === 'wrong') setStatus('idle');
+    inputRef.current?.focus();
+  };
+
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto">
-      <div className="flex items-center justify-between w-full mb-3">
-        <div className="flex gap-2 text-xs font-bold">
-          <span className="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
-            Chìm: {sunkCount}/{ships.length} tàu
+    <div className="flex flex-col items-center justify-between w-full max-w-2xl h-full max-h-[540px] mx-auto py-1 select-none">
+      <style>{`
+        @keyframes proverbShake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-7px); }
+          40% { transform: translateX(7px); }
+          60% { transform: translateX(-5px); }
+          80% { transform: translateX(5px); }
+        }
+        .animate-proverb-shake { animation: proverbShake 0.36s ease-in-out; }
+      `}</style>
+
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs font-black px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">
+            📜 Câu: {Math.min(solvedCount + 1, targetCount)} / {targetCount}
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-            Trúng: {hitCount}/{totalShipCells}
-          </span>
+          {currentQ?.isFinale && (
+            <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40">
+              🔥 Câu Về Đích
+            </span>
+          )}
+          {skippedCount > 0 && (
+            <span className="hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Đã đổi: {skippedCount}
+            </span>
+          )}
         </div>
-        <button
-          type="button"
-          disabled={radarLeft === 0 || finished}
-          onClick={() => { sfx.click(); setRadarMode((v) => !v); }}
-          className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
-            radarMode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-cyan-300 border border-slate-700 disabled:opacity-40'
+
+        <div
+          className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full border font-black text-base tracking-wider ${
+            timeLeft <= 15
+              ? 'bg-rose-500/20 border-rose-400 text-rose-300 animate-pulse'
+              : 'bg-[#060d1c] border-cyan-400/50 text-amber-300 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
           }`}
         >
-          <RadarIcon className="w-3.5 h-3.5" /> {radarMode ? 'Chọn ô quét' : `Radar (${radarLeft})`}
+          <ClockIcon className="w-4 h-4" />
+          {formatSeconds(timeLeft)}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleReshuffleChips}
+          disabled={status === 'correct' || status === 'done'}
+          className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-cyan-300 text-xs font-bold border border-slate-700 transition-colors"
+        >
+          <ShuffleIcon className="w-3.5 h-3.5" /> Đảo lại thẻ từ
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5 w-full bg-slate-950 p-2.5 rounded-2xl border-2 border-sky-800">
-        {Array.from({ length: 49 }).map((_, i) => {
-          const st = shots[i];
-          const isHint = radarHints.includes(i);
+      <div
+        className={`w-full flex-1 min-h-0 flex flex-col items-center justify-center rounded-2xl p-4 sm:p-5 bg-[#060d19] border-2 transition-all duration-200 overflow-y-auto ${
+          status === 'correct'
+            ? 'border-emerald-400 shadow-[0_0_26px_rgba(16,185,129,0.45)] bg-emerald-950/20'
+            : status === 'wrong'
+            ? 'border-rose-500/70'
+            : 'border-cyan-500/30'
+        }`}
+      >
+        <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3">
+          {status === 'correct'
+            ? '✨ CHÍNH XÁC TUYỆT ĐỐI!'
+            : 'Sắp xếp & gõ lại câu ca dao / tục ngữ / thơ hoàn chỉnh:'}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          {scrambledChips.map((chip) => {
+            const isLit = status === 'correct' || matchedChipIds.has(chip.id);
+            return (
+              <span
+                key={chip.id}
+                className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl font-extrabold text-sm sm:text-base border transition-all duration-150 ${
+                  status === 'correct'
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.55)] scale-105'
+                    : isLit
+                    ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.45)] -translate-y-0.5'
+                    : 'bg-[#0e1b33] border-slate-700 text-slate-100'
+                }`}
+              >
+                {chip.word}
+              </span>
+            );
+          })}
+        </div>
+
+        {status === 'correct' && currentQ && (
+          <div className="mt-4 w-full max-w-xl px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-amber-500/20 border border-amber-400/50 text-center shadow-[0_0_20px_rgba(251,191,36,0.2)]">
+            <div className="text-sm sm:text-base font-black text-emerald-300">
+              “{currentQ.text}”
+            </div>
+            <div className="text-xs sm:text-sm font-bold text-amber-300 mt-1">
+              — {currentQ.source}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={(e) => e.stopPropagation()}
+        className={`w-full mt-3 ${shakeErr ? 'animate-proverb-shake' : ''}`}
+      >
+        <div className="flex items-center justify-between mb-1.5 px-1 min-h-[18px]">
+          {status === 'wrong' ? (
+            <span className="text-xs font-black text-rose-400">
+              ❌ Chưa chính xác! Hãy kiểm tra lại thứ tự từ hoặc dấu câu.
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold text-slate-400">
+              Đã khớp {matchedChipIds.size}/{scrambledChips.length} tiếng • Nhấn Enter để gửi nhanh
+            </span>
+          )}
+        </div>
+
+        <input
+          ref={inputRef}
+          type="text"
+          autoFocus
+          disabled={status === 'correct' || status === 'done'}
+          value={inputValue}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            if (status === 'wrong') setStatus('idle');
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          placeholder="Gõ câu trả lời hoàn chỉnh tại đây..."
+          className={`w-full px-4 py-2.5 mb-2 rounded-xl font-bold text-sm sm:text-base text-white placeholder:text-slate-500 focus:outline-none border-2 transition-all ${
+            status === 'correct'
+              ? 'bg-emerald-950/50 border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.5)]'
+              : status === 'wrong'
+              ? 'bg-rose-950/40 border-rose-500 shadow-[0_0_18px_rgba(239,68,68,0.45)]'
+              : 'bg-[#071020] border-slate-700 focus:border-cyan-400'
+          }`}
+        />
+
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <button
+            type="submit"
+            disabled={status === 'correct' || status === 'done' || !inputValue.trim()}
+            className="flex-1 py-2.5 px-5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 active:scale-95 disabled:opacity-45 text-slate-950 font-black text-sm shadow-[0_0_18px_rgba(34,211,238,0.35)] transition-all"
+          >
+            Submit ↵
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSkipQuestion}
+            disabled={status === 'correct' || status === 'done'}
+            className="py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 disabled:opacity-45 text-amber-300 font-black text-sm border border-amber-400/50 transition-all shrink-0"
+          >
+            Bỏ qua / Đổi câu ↻
+          </button>
+
+          <button
+            type="button"
+            onClick={handleClearInput}
+            disabled={!inputValue || status === 'correct' || status === 'done'}
+            className="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-bold text-sm border border-slate-700 transition-all shrink-0"
+          >
+            Xóa
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// ============================================================================
+// 10C. TRÒ 8: TÌM KẺ LẠC LOÀI (ODD ONE OUT - ICON & COLOR SHADE ODDITY)
+// ============================================================================
+const ODD_ICON_PAIRS = {
+  easy: [
+    ['🍎', '🍅'], ['🐶', '🐱'], ['⭐', '🌙'], ['🔒', '🔓'], ['😀', '😎'],
+    ['🚗', '🚕'], ['⚽', '🏀'], ['🌸', '🌻'], ['🔥', '💧'], ['💎', '🪙'],
+    ['🍇', '🍒'], ['👑', '🎩'], ['🚀', '✈️'], ['🐢', '🐸'],
+  ],
+  medium: [
+    ['😀', '😃'], ['🐶', '🐺'], ['🍎', '🍅'], ['🔒', '🔓'], ['⭐', '🌟'],
+    ['🍊', '🍋'], ['🐱', '🐯'], ['😀', '😄'], ['🔵', '🟣'], ['🍀', '☘️'],
+    ['🌕', '🌝'], ['🍪', '🍩'], ['🔔', '🔕'], ['❤️', '🩷'], ['📦', '📫'],
+    ['🦊', '🦝'], ['🧁', '🍰'], ['🍓', '🍒'],
+  ],
+  hard: [
+    ['😀', '😃'], ['😄', '😁'], ['🙂', '🙃'], ['🐶', '🐺'], ['🔒', '🔓'],
+    ['⭐', '🌟'], ['🕐', '🕑'], ['🕒', '🕓'], ['🍀', '☘️'], ['🌕', '🌖'],
+    ['🔵', '🔷'], ['🟢', '🟩'], ['🧡', '💛'], ['🔔', '🔕'], ['👁️', '👀'],
+    ['😊', '☺️'], ['😐', '😑'], ['😣', '😖'], ['🥺', '🥹'], ['🍎', '🍅'],
+    ['🐱', '🦁'], ['🟣', '🟪'],
+  ],
+};
+
+function generateOddOneOutStages(difficulty, puzzleSeed) {
+  const cfg =
+    difficulty === 'easy'
+      ? { dim: 4, totalStages: 10, baseLightDiff: 18, minLightDiff: 14 }
+      : difficulty === 'hard'
+      ? { dim: 8, totalStages: 20, baseLightDiff: 7, minLightDiff: 5 }
+      : { dim: 6, totalStages: 15, baseLightDiff: 11, minLightDiff: 8.5 };
+
+  let s = (Math.abs(Number(puzzleSeed) || 13579) * 2654435761 + cfg.dim * 97) >>> 0;
+  const rand = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  const iconPool = seededShuffleArray(ODD_ICON_PAIRS[difficulty] || ODD_ICON_PAIRS.easy, s + 31);
+  const totalCells = cfg.dim * cfg.dim;
+  const stages = [];
+  let iconCursor = 0;
+
+  for (let i = 0; i < cfg.totalStages; i++) {
+    const isColorStage = (i + (s % 2)) % 2 === 1;
+    const oddIndex = Math.floor(rand() * totalCells);
+
+    if (isColorStage) {
+      const hue = Math.floor(rand() * 360);
+      const sat = 65 + Math.floor(rand() * 22);
+      const baseLight = 42 + Math.floor(rand() * 16);
+      const progressRatio = cfg.totalStages > 1 ? i / (cfg.totalStages - 1) : 0;
+      const deltaL = Number(
+        (cfg.baseLightDiff - progressRatio * (cfg.baseLightDiff - cfg.minLightDiff)).toFixed(1)
+      );
+      const sign = rand() < 0.5 ? 1 : -1;
+      const oddLight = Math.max(18, Math.min(82, baseLight + sign * deltaL));
+      const hueShift = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 3 : 1.5;
+      const oddHue = (hue + sign * hueShift + 360) % 360;
+      const roundedShape = rand() < 0.45 ? 'rounded-full' : 'rounded-xl';
+
+      stages.push({
+        stageNo: i + 1,
+        type: 'color',
+        dim: cfg.dim,
+        oddIndex,
+        baseColor: `hsl(${hue}, ${sat}%, ${baseLight}%)`,
+        oddColor: `hsl(${oddHue}, ${sat}%, ${oddLight}%)`,
+        shapeClass: roundedShape,
+      });
+    } else {
+      const pair = iconPool[iconCursor % iconPool.length];
+      iconCursor++;
+      const swap = rand() < 0.5;
+      stages.push({
+        stageNo: i + 1,
+        type: 'icon',
+        dim: cfg.dim,
+        oddIndex,
+        baseIcon: swap ? pair[1] : pair[0],
+        oddIcon: swap ? pair[0] : pair[1],
+      });
+    }
+  }
+
+  return { cfg, stages };
+}
+
+function OddOneOutGame({ difficulty = 'easy', puzzleSeed = 0, timeLeft = 0, onComplete, onProgress }) {
+  const { cfg, stages } = useMemo(
+    () => generateOddOneOutStages(difficulty, puzzleSeed),
+    [difficulty, puzzleSeed]
+  );
+
+  const [stageIdx, setStageIdx] = useState(0);
+  const [correctCell, setCorrectCell] = useState(null);
+  const [wrongCell, setWrongCell] = useState(null);
+  const [lockedUntil, setLockedUntil] = useState(false);
+  const [shakeBoard, setShakeBoard] = useState(false);
+  const [penaltyCount, setPenaltyCount] = useState(0);
+  const [solved, setSolved] = useState(false);
+
+  const timerRef = useRef(null);
+  const penaltyCountRef = useRef(0);
+  const onProgressRef = useRef(onProgress);
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
+  useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
+
+  useEffect(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setStageIdx(0);
+    setCorrectCell(null);
+    setWrongCell(null);
+    setLockedUntil(false);
+    setShakeBoard(false);
+    setPenaltyCount(0);
+    penaltyCountRef.current = 0;
+    setSolved(false);
+    onProgressRef.current?.(0);
+  }, [difficulty, puzzleSeed]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const currentStage = stages[Math.min(stageIdx, stages.length - 1)];
+  const totalCells = cfg.dim * cfg.dim;
+
+  const handleCellClick = (idx) => {
+    if (solved || lockedUntil || correctCell !== null || !currentStage) return;
+
+    if (idx === currentStage.oddIndex) {
+      sfx.oddPop(stageIdx);
+      setCorrectCell(idx);
+      const nextCompleted = stageIdx + 1;
+      const pct = Math.round((nextCompleted / cfg.totalStages) * 100);
+      onProgressRef.current?.(pct);
+
+      timerRef.current = setTimeout(() => {
+        setCorrectCell(null);
+        if (nextCompleted >= cfg.totalStages) {
+          setSolved(true);
+          sfx.win();
+          onProgressRef.current?.(100);
+          onCompleteRef.current?.(penaltyCountRef.current * 2);
+        } else {
+          setStageIdx(nextCompleted);
+        }
+      }, 120);
+    } else {
+      sfx.wrong();
+      setWrongCell(idx);
+      setLockedUntil(true);
+      setShakeBoard(false);
+      requestAnimationFrame(() => setShakeBoard(true));
+      penaltyCountRef.current += 1;
+      setPenaltyCount(penaltyCountRef.current);
+
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setWrongCell(null);
+        setLockedUntil(false);
+        setShakeBoard(false);
+      }, 600);
+    }
+  };
+
+  const maxBoardWidth =
+    cfg.dim === 4 ? 'max-w-[380px]' : cfg.dim === 6 ? 'max-w-[440px]' : 'max-w-[490px]';
+  const iconSizeCls =
+    cfg.dim === 4
+      ? 'text-3xl sm:text-4xl'
+      : cfg.dim === 6
+      ? 'text-xl sm:text-2xl'
+      : 'text-base sm:text-xl';
+
+  return (
+    <div className={`flex flex-col items-center w-full ${maxBoardWidth} mx-auto select-none`}>
+      <style>{`
+        @keyframes oddShake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-6px); }
+          40% { transform: translateX(6px); }
+          60% { transform: translateX(-4px); }
+          80% { transform: translateX(4px); }
+        }
+        .animate-odd-shake { animation: oddShake 0.34s ease-in-out; }
+      `}</style>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 w-full mb-2">
+        <span className="text-xs font-black px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">
+          👁️ Màn: {Math.min(stageIdx + 1, cfg.totalStages)} / {cfg.totalStages}
+        </span>
+
+        <div
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-full border font-black text-sm tracking-wider ${
+            timeLeft <= 15
+              ? 'bg-rose-500/20 border-rose-400 text-rose-300 animate-pulse'
+              : 'bg-[#060d1c] border-cyan-400/50 text-amber-300'
+          }`}
+        >
+          <ClockIcon className="w-3.5 h-3.5" />
+          {formatSeconds(timeLeft)}
+        </div>
+
+        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          {currentStage?.type === 'color' ? '🎨 Lệch màu' : '🔍 Lệch icon'} • {cfg.dim}×{cfg.dim}
+        </span>
+      </div>
+
+      <div className="w-full min-h-[26px] mb-2 flex items-center justify-center">
+        {lockedUntil ? (
+          <span className="px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/60 text-rose-300 text-xs font-black">
+            ❌ Bấm nhầm! Khóa 0.6s (+2s phạt • Tổng phạt: +{penaltyCount * 2}s)
+          </span>
+        ) : penaltyCount > 0 ? (
+          <span className="text-[11px] font-bold text-amber-300/90">
+            Cẩn thận! Đã bị phạt +{penaltyCount * 2}s do bấm nhầm ({penaltyCount} lần)
+          </span>
+        ) : (
+          <span className="text-[11px] font-semibold text-slate-400">
+            Tìm duy nhất 1 ô khác biệt và bấm thật nhanh!
+          </span>
+        )}
+      </div>
+
+      <div
+        className={`grid w-full aspect-square ${
+          cfg.dim === 8 ? 'gap-1' : cfg.dim === 6 ? 'gap-1.5' : 'gap-2.5'
+        } p-2.5 rounded-2xl bg-[#060d19] border-2 transition-colors duration-150 ${
+          shakeBoard
+            ? 'animate-odd-shake border-rose-500 shadow-[0_0_24px_rgba(239,68,68,0.65)]'
+            : 'border-cyan-500/35'
+        }`}
+        style={{ gridTemplateColumns: `repeat(${cfg.dim}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: totalCells }).map((_, idx) => {
+          const isOdd = idx === currentStage?.oddIndex;
+          const isCorrect = correctCell === idx;
+          const isWrong = wrongCell === idx;
+
+          if (currentStage?.type === 'color') {
+            const fill = isOdd ? currentStage.oddColor : currentStage.baseColor;
+            return (
+              <button
+                key={`${stageIdx}-${idx}`}
+                type="button"
+                disabled={lockedUntil || solved}
+                onClick={() => handleCellClick(idx)}
+                style={{
+                  backgroundColor: fill,
+                  boxShadow: isCorrect
+                    ? '0 0 18px #10b981, inset 0 0 8px rgba(255,255,255,0.65)'
+                    : isWrong
+                    ? '0 0 18px #ef4444'
+                    : undefined,
+                }}
+                className={`w-full h-full ${currentStage.shapeClass} border-2 transition-transform duration-100 ${
+                  isCorrect
+                    ? 'border-[#10b981] scale-110 z-10'
+                    : isWrong
+                    ? 'border-[#ef4444] scale-95 z-10'
+                    : 'border-white/15 hover:brightness-110 active:scale-95'
+                } ${lockedUntil ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              />
+            );
+          }
+
           return (
             <button
-              key={i}
+              key={`${stageIdx}-${idx}`}
               type="button"
-              onClick={() => handleFire(i)}
-              className={`aspect-square rounded-lg flex items-center justify-center font-bold transition-all active:scale-90 ${
-                st === 'hit'
-                  ? 'bg-gradient-to-br from-orange-500 to-red-600 text-white'
-                  : st === 'miss'
-                  ? 'bg-slate-900 text-sky-600/60'
-                  : isHint
-                  ? 'bg-emerald-500/30 border-2 border-emerald-400 text-emerald-300 animate-pulse'
-                  : 'bg-sky-900/60 hover:bg-sky-800 border border-sky-700/50 text-sky-300'
-              }`}
+              disabled={lockedUntil || solved}
+              onClick={() => handleCellClick(idx)}
+              style={
+                isCorrect
+                  ? { boxShadow: '0 0 18px #10b981' }
+                  : isWrong
+                  ? { boxShadow: '0 0 18px #ef4444' }
+                  : undefined
+              }
+              className={`w-full h-full rounded-xl border-2 flex items-center justify-center transition-all duration-100 ${
+                isCorrect
+                  ? 'bg-emerald-500/25 border-[#10b981] scale-110 z-10'
+                  : isWrong
+                  ? 'bg-rose-500/25 border-[#ef4444] scale-95 z-10'
+                  : 'bg-[#0b162b] border-slate-800 hover:border-cyan-400/50 active:scale-95'
+              } ${lockedUntil ? 'cursor-not-allowed' : 'cursor-pointer'}`}
             >
-              {st === 'hit' ? <FlameIcon className="w-4 h-4" /> : st === 'miss' ? '•' : isHint ? '!' : ''}
+              <span className={`${iconSizeCls} leading-none pointer-events-none`}>
+                {isOdd ? currentStage?.oddIcon : currentStage?.baseIcon}
+              </span>
             </button>
           );
         })}
@@ -2372,10 +3460,12 @@ function BattleshipGame({ difficulty = 'medium', puzzleSeed = 0, onComplete, onP
 function ArenaThreeColumnLayout({
   roundIndex,
   totalRounds,
+  roundsList = [],
   roundCfg,
   timeLeft,
   elapsedInRound,
   myProgress,
+  myFinishTime,
   players,
   myUid,
   isHost,
@@ -2395,7 +3485,6 @@ function ArenaThreeColumnLayout({
   const prevRankMapRef = useRef({});
   const [climbedIds, setClimbedIds] = useState({});
 
-  // Tự tính số lượng người chơi tối đa vừa khít chiều cao màn hình khi tắt Chat
   useEffect(() => {
     const updateCap = () => {
       if (typeof window === 'undefined') return;
@@ -2407,7 +3496,6 @@ function ArenaThreeColumnLayout({
     return () => window.removeEventListener('resize', updateCap);
   }, []);
 
-  // Auto-scroll chat & đếm tin nhắn chưa đọc khi đang tắt chat
   useEffect(() => {
     if (chatOpen) {
       setUnreadCount(0);
@@ -2418,19 +3506,27 @@ function ArenaThreeColumnLayout({
     prevMsgLenRef.current = messages.length;
   }, [messages.length, chatOpen]);
 
-  // Sắp xếp động theo % hoàn thành giảm dần, bằng nhau thì ai đạt sớm hơn xếp trên
   const rankedPlayers = useMemo(() => {
-    const list = [...players];
-    list.sort((a, b) => {
-      const pa = a.id === myUid ? Math.max(a.roundProgress || 0, myProgress) : (a.roundProgress || 0);
-      const pb = b.id === myUid ? Math.max(b.roundProgress || 0, myProgress) : (b.roundProgress || 0);
-      if (pb !== pa) return pb - pa;
-      return (a.progressUpdatedAt || a.joinedAt || 0) - (b.progressUpdatedAt || b.joinedAt || 0);
+    const activeOnly = players.filter((p) => !p.eliminated);
+    const enriched = activeOnly.map((p) => {
+      const isMe = p.id === myUid;
+      const effectiveProgress = isMe ? Math.max(p.roundProgress || 0, myProgress) : (p.roundProgress || 0);
+      const effectiveFinishTime =
+        isMe && myFinishTime !== null && myFinishTime !== undefined
+          ? myFinishTime
+          : p.roundFinishedTime ?? null;
+      return { ...p, effectiveProgress, effectiveFinishTime };
     });
-    return list;
-  }, [players, myUid, myProgress]);
+    const sorted = rankRoundPlayers(enriched);
+    const totalN = sorted.length;
+    return sorted.map((p, idx) => {
+      const rank = idx + 1;
+      const done = p.effectiveProgress >= 100;
+      const projectedScore = calcRoundScore(totalN, rank, done);
+      return { ...p, liveRank: rank, isCompletedNow: done, projectedScore };
+    });
+  }, [players, myUid, myProgress, myFinishTime]);
 
-  // Ghi nhận hiệu ứng vượt hạng ▲
   useEffect(() => {
     const nextClimbed = {};
     const nextMap = {};
@@ -2452,10 +3548,11 @@ function ArenaThreeColumnLayout({
   const displayedPlayers = rankedPlayers.slice(0, maxVisible);
   const hiddenCount = Math.max(0, rankedPlayers.length - displayedPlayers.length);
 
-  const completedCount = rankedPlayers.filter((p) => (p.roundProgress || 0) >= 100 && !p.eliminated).length;
-  const eliminatedCount = rankedPlayers.filter((p) => p.eliminated).length;
-  const activeCount = Math.max(0, rankedPlayers.length - eliminatedCount);
+  const completedCount = rankedPlayers.filter((p) => p.isCompletedNow).length;
+  const eliminatedCount = players.filter((p) => p.eliminated).length;
+  const activeCount = rankedPlayers.length;
   const solvingCount = Math.max(0, activeCount - completedCount);
+  const maxRoundPtsLabel = activeCount <= 1 ? '0 → 1đ' : `0 → ${activeCount - 1}đ`;
 
   const rules = GAME_RULES[roundCfg?.id] || {
     goal: 'Hoàn thành thử thách nhanh nhất để giành thứ hạng cao.',
@@ -2472,7 +3569,6 @@ function ArenaThreeColumnLayout({
 
   return (
     <div className="w-full h-screen max-h-screen overflow-hidden flex flex-col bg-[#060d1c] text-slate-100 p-2 sm:p-3 gap-2">
-      {/* THANH TIÊU ĐỀ + ĐỒNG HỒ GIỮA TRÊN CÙNG */}
       <header className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#0b162b] border border-cyan-500/25 shadow-lg">
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-black text-xs">
@@ -2486,13 +3582,11 @@ function ArenaThreeColumnLayout({
           </span>
         </div>
 
-        {/* Đồng hồ đếm ngược đặt chính giữa */}
         <div className="flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#060d1c] border border-cyan-400/50 text-cyan-300 font-black text-base tracking-wider shadow-[0_0_14px_rgba(34,211,238,0.2)]">
           <ClockIcon className="w-4 h-4 text-amber-400" />
           {formatSeconds(timeLeft)}
         </div>
 
-        {/* Nút điều khiển bên phải */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -2507,64 +3601,99 @@ function ArenaThreeColumnLayout({
               onClick={onNextRound}
               className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-xs"
             >
-              Vòng tiếp →
+              Chốt điểm vòng →
             </button>
           )}
         </div>
       </header>
 
-      {/* NỘI DUNG 3 CỘT */}
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[220px_1fr_270px] lg:grid-cols-[240px_1fr_290px] gap-2.5">
-        {/* CỘT TRÁI: THÔNG TIN VÒNG + HƯỚNG DẪN */}
         <aside className="hidden md:flex flex-col gap-2.5 min-h-0 overflow-hidden">
           <div className="rounded-2xl bg-[#0b162b] border border-slate-800 p-3.5">
-            <h3 className="text-[11px] font-black text-cyan-400 uppercase tracking-wider mb-1">
-              THÔNG TIN VÒNG
-            </h3>
-            <p className="text-[11px] text-slate-400 leading-relaxed mb-3">{rules.goal}</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <h3 className="text-[11px] font-black text-cyan-400 uppercase tracking-wider">
+                THÔNG TIN VÒNG
+              </h3>
+              <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[9px] font-black">
+                Tính điểm ({maxRoundPtsLabel})
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed mb-2.5">{rules.goal}</p>
+            <div className="grid grid-cols-2 gap-1.5">
               <div className="rounded-xl bg-[#071020] border border-slate-800 p-2">
                 <div className="text-[10px] text-slate-400 font-bold">Hoàn thành</div>
-                <div className="text-lg font-black text-emerald-400">{completedCount}</div>
+                <div className="text-base font-black text-emerald-400">{completedCount}</div>
               </div>
               <div className="rounded-xl bg-[#071020] border border-slate-800 p-2">
                 <div className="text-[10px] text-slate-400 font-bold">Đang giải</div>
-                <div className="text-lg font-black text-cyan-400">{solvingCount}</div>
+                <div className="text-base font-black text-cyan-400">{solvingCount}</div>
               </div>
               <div className="rounded-xl bg-[#071020] border border-slate-800 p-2">
                 <div className="text-[10px] text-slate-400 font-bold">Bị loại</div>
-                <div className="text-lg font-black text-rose-400">{eliminatedCount}</div>
+                <div className="text-base font-black text-rose-400">{eliminatedCount}</div>
               </div>
               <div className="rounded-xl bg-[#071020] border border-slate-800 p-2">
-                <div className="text-[10px] text-slate-400 font-bold">Còn lại</div>
-                <div className="text-lg font-black text-amber-400">{activeCount}</div>
+                <div className="text-[10px] text-slate-400 font-bold">Thi đấu (N)</div>
+                <div className="text-base font-black text-amber-400">{activeCount}</div>
               </div>
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 rounded-2xl bg-[#0b162b] border border-slate-800 p-3.5 overflow-y-auto">
-            <h3 className="text-[11px] font-black text-amber-400 uppercase tracking-wider mb-2.5">
-              HƯỚNG DẪN CHƠI
-            </h3>
-            <div className="space-y-2">
-              {rules.controls.map((c, i) => (
-                <div key={i} className="rounded-xl bg-[#071020] border border-slate-800/90 p-2.5">
-                  <div className="text-xs font-extrabold text-cyan-300">{c.label}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">{c.desc}</div>
+          <div className="flex-1 min-h-0 rounded-2xl bg-[#0b162b] border border-slate-800 p-3.5 overflow-y-auto space-y-3">
+            {roundsList.length > 0 && (
+              <div>
+                <h3 className="text-[11px] font-black text-emerald-400 uppercase tracking-wider mb-1.5">
+                  LỘ TRÌNH CÁC VÒNG ĐẤU
+                </h3>
+                <div className="space-y-1">
+                  {roundsList.map((r, rIdx) => {
+                    const isCur = rIdx === roundIndex;
+                    const isPast = rIdx < roundIndex;
+                    return (
+                      <div
+                        key={`${r.id}-${rIdx}`}
+                        className={`flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border text-[10px] ${
+                          isCur
+                            ? 'bg-cyan-500/15 border-cyan-400/60 text-white font-black'
+                            : isPast
+                            ? 'bg-[#071020]/60 border-slate-800 text-slate-500'
+                            : 'bg-[#071020] border-slate-800/80 text-slate-300 font-semibold'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {isPast ? '✓ ' : ''}V{rIdx + 1}: {r.title}
+                        </span>
+                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px] font-bold">
+                          0→N-1đ
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
+              </div>
+            )}
+
+            <div>
+              <h3 className="text-[11px] font-black text-amber-400 uppercase tracking-wider mb-2">
+                HƯỚNG DẪN CHƠI
+              </h3>
+              <div className="space-y-2">
+                {rules.controls.map((c, i) => (
+                  <div key={i} className="rounded-xl bg-[#071020] border border-slate-800/90 p-2.5">
+                    <div className="text-xs font-extrabold text-cyan-300">{c.label}</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">{c.desc}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </aside>
 
-        {/* CỘT GIỮA: BÀN CHƠI CHÍNH */}
         <section className="min-h-0 rounded-2xl bg-[#0a1428] border border-cyan-500/20 p-2.5 sm:p-3 flex flex-col items-center justify-center overflow-hidden">
           {children}
         </section>
 
-        {/* CỘT PHẢI: MỨC ĐỘ HOÀN THÀNH + KHUNG CHAT REALTIME */}
         <aside className="flex flex-col gap-2 min-h-0 overflow-hidden">
-          {/* Bảng Mức độ hoàn thành */}
           <div
             className={`rounded-2xl bg-[#0b162b] border border-cyan-500/25 p-3 flex flex-col overflow-hidden transition-all duration-300 ${
               chatOpen ? 'shrink-0' : 'flex-1 max-h-[calc(100vh-140px)]'
@@ -2579,7 +3708,6 @@ function ArenaThreeColumnLayout({
               </span>
             </div>
 
-            {/* Thanh tiến độ cá nhân */}
             <div className="mb-2.5 p-2 rounded-xl bg-[#071020] border border-slate-800">
               <div className="flex items-center justify-between text-[11px] font-bold mb-1">
                 <span className="text-slate-300">Bạn • {formatSeconds(elapsedInRound)}</span>
@@ -2593,17 +3721,21 @@ function ArenaThreeColumnLayout({
               </div>
             </div>
 
-            {/* Danh sách xếp hạng động */}
             <div className="space-y-1.5 overflow-hidden">
               {displayedPlayers.map((p, idx) => {
                 const av = AVATARS.find((a) => a.id === p.avatar) || AVATARS[0];
-                const pct = p.id === myUid ? Math.max(p.roundProgress || 0, myProgress) : (p.roundProgress || 0);
+                const pct = p.effectiveProgress;
                 const isMe = p.id === myUid;
                 const climbed = Boolean(climbedIds[p.id]);
+                const curTotal = p.totalScore || 0;
+                const statusBadge = p.isCompletedNow
+                  ? `✓ ${p.effectiveFinishTime !== null ? formatPreciseSeconds(p.effectiveFinishTime) : '100%'} (+${p.projectedScore}đ)`
+                  : `${pct}% (+${p.projectedScore}đ)`;
+
                 return (
                   <div
                     key={p.id}
-                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-all duration-300 ${
+                    className={`flex flex-col px-2.5 py-1.5 rounded-xl border transition-all duration-300 ${
                       climbed
                         ? 'bg-emerald-500/20 border-emerald-400 scale-[1.02]'
                         : isMe
@@ -2611,23 +3743,33 @@ function ArenaThreeColumnLayout({
                         : 'bg-[#071020] border-slate-800/90'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`w-5 text-[11px] font-black shrink-0 ${
-                          idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-300' : idx === 2 ? 'text-orange-400' : 'text-slate-500'
-                        }`}
-                      >
-                        #{idx + 1}
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span
+                          className={`w-5 text-[11px] font-black shrink-0 ${
+                            idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-300' : idx === 2 ? 'text-orange-400' : 'text-slate-500'
+                          }`}
+                        >
+                          #{idx + 1}
+                        </span>
+                        <span className="text-sm shrink-0">{av.emoji}</span>
+                        <span className="text-xs font-bold text-slate-200 truncate">
+                          {p.name}
+                        </span>
+                        {climbed && <span className="text-[10px] font-black text-emerald-400">▲</span>}
+                      </div>
+                      <span className="text-[10px] font-black text-amber-300 shrink-0">
+                        Tổng: {curTotal}đ
                       </span>
-                      <span className="text-sm shrink-0">{av.emoji}</span>
-                      <span className="text-xs font-bold text-slate-200 truncate">
-                        {p.name}
-                      </span>
-                      {climbed && <span className="text-[10px] font-black text-emerald-400">▲</span>}
                     </div>
-                    <span className="text-xs font-black text-cyan-300 shrink-0 ml-1">
-                      {pct}%
-                    </span>
+                    <div className="flex items-center justify-between pl-6 mt-0.5 text-[10px] font-bold">
+                      <span className={p.isCompletedNow ? 'text-emerald-400' : 'text-cyan-300'}>
+                        {statusBadge}
+                      </span>
+                      <span className="text-slate-500">
+                        Dự kiến: {curTotal + p.projectedScore}đ
+                      </span>
+                    </div>
                   </div>
                 );
               })}
@@ -2640,7 +3782,6 @@ function ArenaThreeColumnLayout({
             )}
           </div>
 
-          {/* Khung Chat Realtime hoặc nút mở lại */}
           {chatOpen ? (
             <div
               onKeyDown={(e) => e.stopPropagation()}
@@ -2734,22 +3875,18 @@ function ArenaThreeColumnLayout({
 export default function App() {
   const [user, setUser] = useState(null);
 
-  // Điều khiển âm thanh & nhạc nền ở góc trên bên phải màn hình chính
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(80);
   const [bgmEnabled, setBgmEnabled] = useState(true);
   const [showAudioPopover, setShowAudioPopover] = useState(false);
 
-  // Màn hình: home | host_setup | lobby | playing | results
   const [view, setView] = useState('home');
 
-  // Trạng thái Người chơi (Home)
   const [pinInput, setPinInput] = useState('');
   const [authTab, setAuthTab] = useState('quick');
   const [playerName, setPlayerName] = useState('Huynh Đệ 01');
   const [selectedAvatar, setSelectedAvatar] = useState(AVATARS[0].id);
 
-  // Cổng Quản Trị (Host)
   const [logoClicks, setLogoClicks] = useState(0);
   const [showHostAuth, setShowHostAuth] = useState(false);
   const [hostPasswordInput, setHostPasswordInput] = useState('');
@@ -2760,7 +3897,6 @@ export default function App() {
     return DEFAULT_HOST_PASSWORD;
   });
 
-  // Modal Đổi mật khẩu Host (bấm icon bánh răng trong Cổng Quản Trị)
   const [showHostPwModal, setShowHostPwModal] = useState(false);
   const [oldPwInput, setOldPwInput] = useState('');
   const [newPwInput, setNewPwInput] = useState('');
@@ -2769,7 +3905,7 @@ export default function App() {
   const [hostName, setHostName] = useState('Huynh Đệ 01');
   const [hostJoinsPlay, setHostJoinsPlay] = useState(true);
   const [maxPlayers, setMaxPlayers] = useState(16);
-  const [tournamentMode, setTournamentMode] = useState('total_time');
+  const [tournamentMode, setTournamentMode] = useState('rank_points');
   const [lastPuzzleSeed, setLastPuzzleSeed] = useState(() => generateRoomPuzzleSeed());
   const [roundConfigs, setRoundConfigs] = useState(() =>
     GAME_CATALOG.slice(0, 5).map((g) => ({
@@ -2777,11 +3913,12 @@ export default function App() {
       title: g.title,
       difficulty: g.defaultDiff,
       duration: g.defaultDuration,
+      showSeconds: g.defaultShowSeconds ?? null,
+      questionCount: g.defaultQuestionCount ?? null,
       customImage: null,
     }))
   );
 
-  // Trạng thái Phòng Online
   const [roomPin, setRoomPin] = useState('');
   const [isHost, setIsHost] = useState(false);
   const [roomData, setRoomData] = useState(null);
@@ -2791,17 +3928,18 @@ export default function App() {
   const [spectating, setSpectating] = useState(false);
   const [returnLobbyCountdown, setReturnLobbyCountdown] = useState(10);
 
-  // Trạng thái Vòng Đang Chơi
   const [timeLeft, setTimeLeft] = useState(180);
   const [elapsedInRound, setElapsedInRound] = useState(0);
+  const [roundFinishedElapsed, setRoundFinishedElapsed] = useState(null);
   const [myProgress, setMyProgress] = useState(0);
   const [roundDone, setRoundDone] = useState(false);
 
-  // Toast
   const [toast, setToast] = useState(null);
   const toastRef = useRef(null);
   const fileInputRef = useRef(null);
   const lastUploadedPctRef = useRef(-1);
+  const roundStartAtRef = useRef(Date.now());
+  const roundSettledRef = useRef(false);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -2809,7 +3947,6 @@ export default function App() {
     toastRef.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
-  // Đồng bộ âm lượng & nhạc nền không lời xuyên suốt toàn bộ game (chỉ bật/tắt ở màn hình chính)
   useEffect(() => {
     sfx.setMuted(muted);
     sfx.setVolume(volume / 100);
@@ -2821,7 +3958,6 @@ export default function App() {
     }
   }, [muted, volume, bgmEnabled]);
 
-  // Tự động kích hoạt nhạc nền xuyên suốt ngay từ lần chạm/nhấn đầu tiên
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -2841,12 +3977,10 @@ export default function App() {
     };
   }, [muted, bgmEnabled, volume]);
 
-  // Dừng nhạc nền khi đóng ứng dụng
   useEffect(() => {
     return () => sfx.stopMenuBgm();
   }, []);
 
-  // Tự động bo tròn & làm trong suốt Favicon (/logo.png) trên tab trình duyệt
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.title = 'Huynh Đệ Tranh Tài';
@@ -2879,7 +4013,6 @@ export default function App() {
     img.src = CUSTOM_FAVICON_URL;
   }, []);
 
-  // Đăng nhập ẩn danh Firebase & tải mật khẩu Host đã lưu (nếu có)
   useEffect(() => {
     if (!auth) return;
     signInAnonymously(auth).catch((e) => console.warn('Auth init warn:', e?.code || e));
@@ -2907,14 +4040,12 @@ export default function App() {
     return cred.user;
   };
 
-  // Tự điền PIN từ link mời ?pin=XXXXXX
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const p = new URLSearchParams(window.location.search).get('pin');
     if (p && /^\d{6}$/.test(p)) setPinInput(p);
   }, []);
 
-  // Lắng nghe phòng, người chơi và tin nhắn chat real-time
   useEffect(() => {
     if (!db || !roomPin || !user) return;
 
@@ -2930,11 +4061,11 @@ export default function App() {
         }
         const data = snap.data();
         setRoomData(data);
-        // Nếu Host đang mở Cổng Quản Trị để chỉnh lại phòng hiện tại thì không tự kéo về lobby
         setView((curr) => {
           if (curr === 'host_setup' && data.status === 'lobby') return 'host_setup';
           if (data.status === 'lobby') return 'lobby';
           if (data.status === 'playing') return 'playing';
+          if (data.status === 'round_summary') return 'round_summary';
           if (data.status === 'finished') return 'results';
           return curr;
         });
@@ -2947,13 +4078,7 @@ export default function App() {
       (snap) => {
         const list = [];
         snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => {
-          if ((b.roundsCompleted || 0) !== (a.roundsCompleted || 0)) {
-            return (b.roundsCompleted || 0) - (a.roundsCompleted || 0);
-          }
-          return (a.totalTime || 0) - (b.totalTime || 0);
-        });
-        setPlayers(list);
+        setPlayers(sortFinalPlayers(list));
       },
       (err) => console.error('Players listener error:', err)
     );
@@ -2981,18 +4106,19 @@ export default function App() {
   const mePlayer = useMemo(() => players.find((p) => p.id === user?.uid), [players, user?.uid]);
   const amEliminated = Boolean(mePlayer?.eliminated);
 
-  // Reset bộ đếm khi sang vòng mới
   useEffect(() => {
     if (view === 'playing' && activeRoundCfg) {
       setRoundDone(false);
       setMyProgress(0);
+      setRoundFinishedElapsed(null);
       lastUploadedPctRef.current = -1;
+      roundStartAtRef.current = Date.now();
+      roundSettledRef.current = false;
       setTimeLeft(activeRoundCfg.duration || 180);
       setElapsedInRound(0);
     }
   }, [view, currentRoundIdx, activeRoundCfg?.id, activePuzzleSeed]);
 
-  // Đồng hồ đếm ngược trong vòng thi đấu
   useEffect(() => {
     if (view !== 'playing' || roundDone || amEliminated) return;
     const t = setInterval(() => {
@@ -3001,30 +4127,45 @@ export default function App() {
         if (prev <= 1) {
           clearInterval(t);
           setRoundDone(true);
+          const maxSec = Number(activeRoundCfg?.duration) || 180;
+          setRoundFinishedElapsed(maxSec);
+          if (!roundSettledRef.current) {
+            roundSettledRef.current = true;
+            if (db && roomPin && user) {
+              const me = players.find((p) => p.id === user.uid);
+              if (me) {
+                updateDoc(getPlayerDocRef(roomPin, user.uid), {
+                  totalTime: Number(((me.totalTime || 0) + maxSec).toFixed(2)),
+                  roundFinishedTime: null,
+                  progressUpdatedAt: Date.now(),
+                }).catch(() => {});
+              }
+            }
+          }
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [view, roundDone, amEliminated]);
+  }, [view, roundDone, amEliminated, activeRoundCfg?.duration, roomPin, user, players]);
 
-  // Tự động đưa cả phòng trở lại Phòng chờ sau khi kết thúc bảng vàng chung cuộc (10 giây)
   const handleReturnRoomToLobby = useCallback(async () => {
-    if (!isHost || !roomPin || !db) return;
+    if (!isHost || !db || !roomPin) return;
     try {
-      const nextSeed = generateRoomPuzzleSeed(roomData?.puzzleSeed || lastPuzzleSeed);
+      const nextSeed = generateRoomPuzzleSeed(roomData?.puzzleSeed ?? lastPuzzleSeed);
       setLastPuzzleSeed(nextSeed);
 
-      // Reset điểm số và trạng thái bị loại cho tất cả người chơi trong phòng
       await Promise.all(
         players.map((p) =>
           updateDoc(getPlayerDocRef(roomPin, p.id), {
             roundsCompleted: 0,
+            totalScore: 0,
             totalTime: 0,
             roundProgress: 0,
+            roundFinishedTime: null,
             eliminated: false,
-            progressUpdatedAt: Date.now(),
+            progressUpdatedAt: 0,
           }).catch(() => {})
         )
       );
@@ -3032,10 +4173,11 @@ export default function App() {
       await updateDoc(getRoomDocRef(roomPin), {
         status: 'lobby',
         currentRoundIndex: 0,
+        lastRoundSummary: null,
         puzzleSeed: nextSeed,
       });
       setSpectating(false);
-      showToast('Đã đưa cả phòng về Phòng chờ và reset trạng thái!');
+      showToast('Đã đưa cả phòng về Phòng chờ và reset điểm số!');
     } catch (err) {
       console.error('Return lobby error:', err);
     }
@@ -3059,9 +4201,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, [view, isHost, handleReturnRoomToLobby]);
 
-  // --------------------------------------------------------------------------
-  // HÀM XỬ LÝ CỔNG QUẢN TRỊ (HOST)
-  // --------------------------------------------------------------------------
   const toggleGameInRounds = (gameMeta) => {
     sfx.click();
     setRoundConfigs((prev) => {
@@ -3077,6 +4216,8 @@ export default function App() {
           title: gameMeta.title,
           difficulty: gameMeta.defaultDiff,
           duration: gameMeta.defaultDuration,
+          showSeconds: gameMeta.defaultShowSeconds ?? null,
+          questionCount: gameMeta.defaultQuestionCount ?? null,
           customImage: null,
         },
       ];
@@ -3091,6 +4232,8 @@ export default function App() {
         title: g.title,
         difficulty: g.defaultDiff,
         duration: g.defaultDuration,
+        showSeconds: g.defaultShowSeconds ?? null,
+        questionCount: g.defaultQuestionCount ?? null,
         customImage: null,
       }))
     );
@@ -3169,7 +4312,6 @@ export default function App() {
       const nextSeed = generateRoomPuzzleSeed(lastPuzzleSeed);
       const safeMaxPlayers = Math.max(2, Math.min(100, Number(maxPlayers) || 16));
 
-      // Nếu Host đang chỉnh sửa phòng hiện tại từ Lobby sau trận đấu -> cập nhật luôn phòng cũ giữ nguyên mã PIN
       if (roomPin && isHost) {
         await updateDoc(getRoomDocRef(roomPin), {
           hostName: hostName.trim() || 'Chủ Phòng',
@@ -3209,8 +4351,10 @@ export default function App() {
           avatar: selectedAvatar,
           isHost: true,
           roundsCompleted: 0,
+          totalScore: 0,
           totalTime: 0,
           roundProgress: 0,
+          roundFinishedTime: null,
           eliminated: false,
           joinedAt: Date.now(),
         });
@@ -3235,9 +4379,6 @@ export default function App() {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // HÀM XỬ LÝ NGƯỜI CHƠI, TIẾN ĐỘ, CHAT & PHÒNG ĐẤU
-  // --------------------------------------------------------------------------
   const handleLogoTap = () => {
     sfx.click();
     const next = logoClicks + 1;
@@ -3281,7 +4422,6 @@ export default function App() {
       const data = snap.data();
       const limitPlayers = data.maxPlayers || 16;
 
-      // Kiểm tra giới hạn người chơi tối đa
       const existingPlayerSnap = await getDoc(getPlayerDocRef(cleanPin, activeUser.uid));
       if (!existingPlayerSnap.exists() && players.length >= limitPlayers && roomPin === cleanPin) {
         sfx.wrong();
@@ -3294,8 +4434,10 @@ export default function App() {
         avatar: selectedAvatar,
         isHost: data.hostId === activeUser.uid,
         roundsCompleted: 0,
+        totalScore: 0,
         totalTime: 0,
         roundProgress: 0,
+        roundFinishedTime: null,
         eliminated: false,
         joinedAt: Date.now(),
       });
@@ -3309,7 +4451,6 @@ export default function App() {
     }
   };
 
-  // Cập nhật % tiến độ real-time lên Firestore (không làm re-mount game board)
   const handleOnlineProgress = useCallback(
     (pct) => {
       const clamped = Math.max(0, Math.min(100, Math.round(pct)));
@@ -3325,45 +4466,111 @@ export default function App() {
     [roomPin, user]
   );
 
-  const handleCompleteOnlineRound = useCallback(async () => {
+  const handleCompleteOnlineRound = useCallback(async (extraPenaltySec = 0) => {
+    if (roundSettledRef.current) return;
+    roundSettledRef.current = true;
+
+    const maxSec = Number(activeRoundCfg?.duration) || 180;
+    const rawElapsed = (Date.now() - roundStartAtRef.current) / 1000 + Math.max(0, Number(extraPenaltySec) || 0);
+    const exactSec = Math.min(
+      maxSec,
+      Math.max(0.01, Number(rawElapsed.toFixed(2)))
+    );
+
     setRoundDone(true);
     setMyProgress(100);
+    setRoundFinishedElapsed(exactSec);
+
     if (!db || !roomPin || !user) return;
     const me = players.find((p) => p.id === user.uid);
     if (!me) return;
     try {
       await updateDoc(getPlayerDocRef(roomPin, user.uid), {
         roundsCompleted: (me.roundsCompleted || 0) + 1,
-        totalTime: (me.totalTime || 0) + elapsedInRound,
+        totalTime: Number(((me.totalTime || 0) + exactSec).toFixed(2)),
         roundProgress: 100,
+        roundFinishedTime: exactSec,
         progressUpdatedAt: Date.now(),
       });
     } catch (err) {
       console.error('Update progress error:', err);
     }
-  }, [roomPin, user, players, elapsedInRound]);
+  }, [roomPin, user, players, activeRoundCfg?.duration]);
 
-  const handleNextRound = async () => {
-    if (!isHost || !roomPin || !roomData) return;
-    sfx.click();
-    const nextIdx = (roomData.currentRoundIndex || 0) + 1;
-    const totalR = roomData.rounds?.length || 1;
+  const handleFinishCurrentRound = async () => {
+    if (!isHost || !db || !roomPin || !roomData) return;
+    sfx.match();
 
-    // Nếu là chế độ Loại trực tiếp: loại nhóm cuối nếu phòng > 2 người đang còn sống
-    if (roomData.mode === 'elimination' && nextIdx < totalR) {
-      const alive = players.filter((p) => !p.eliminated);
-      if (alive.length > 2) {
-        const sortedAlive = [...alive].sort((a, b) => {
-          if ((b.roundProgress || 0) !== (a.roundProgress || 0)) {
-            return (b.roundProgress || 0) - (a.roundProgress || 0);
-          }
-          return (a.progressUpdatedAt || 0) - (b.progressUpdatedAt || 0);
+    const activePlayers = players.filter((p) => !p.eliminated);
+    const ranked = rankRoundPlayers(
+      activePlayers.map((p) => ({
+        ...p,
+        effectiveProgress: p.roundProgress || 0,
+        effectiveFinishTime: p.roundFinishedTime ?? null,
+      }))
+    );
+
+    const totalN = ranked.length;
+    const maxSec = Number(activeRoundCfg?.duration) || 180;
+    const summaryEntries = [];
+
+    await Promise.all(
+      ranked.map((p, idx) => {
+        const rank = idx + 1;
+        const completed = (p.roundProgress || 0) >= 100;
+        const roundScore = calcRoundScore(totalN, rank, completed);
+        const newTotalScore = (p.totalScore || 0) + roundScore;
+        const shouldAddFallbackTime = !completed && (p.roundFinishedTime === null || p.roundFinishedTime === undefined);
+        const newTotalTime = shouldAddFallbackTime
+          ? Number(((p.totalTime || 0) + maxSec).toFixed(2))
+          : Number((p.totalTime || 0).toFixed(2));
+
+        summaryEntries.push({
+          id: p.id,
+          name: p.name,
+          avatar: p.avatar,
+          rank,
+          completed,
+          finishTime: p.roundFinishedTime ?? null,
+          progress: p.roundProgress || 0,
+          roundScore,
+          newTotalScore,
         });
-        const keepCount = Math.max(2, Math.ceil(sortedAlive.length * 0.6));
-        const toEliminate = sortedAlive.slice(keepCount);
+
+        return updateDoc(getPlayerDocRef(roomPin, p.id), {
+          totalScore: newTotalScore,
+          totalTime: newTotalTime,
+        }).catch(() => {});
+      })
+    );
+
+    summaryEntries.sort((a, b) => a.rank - b.rank);
+
+    await updateDoc(getRoomDocRef(roomPin), {
+      status: 'round_summary',
+      lastRoundSummary: {
+        roundIndex: currentRoundIdx,
+        roundTitle: activeRoundCfg?.title || `Vòng ${currentRoundIdx + 1}`,
+        totalActive: totalN,
+        entries: summaryEntries,
+      },
+    });
+  };
+
+  const handleAdvanceFromSummary = async () => {
+    if (!isHost || !db || !roomPin || !roomData) return;
+    sfx.click();
+    const totalR = roomData.rounds?.length || 1;
+    const nextIdx = currentRoundIdx + 1;
+
+    if (roomData.mode === 'elimination' && nextIdx < totalR) {
+      const entries = roomData.lastRoundSummary?.entries || [];
+      if (entries.length > 2) {
+        const keepCount = Math.max(2, Math.ceil(entries.length * 0.6));
+        const toEliminate = entries.slice(keepCount);
         await Promise.all(
-          toEliminate.map((p) =>
-            updateDoc(getPlayerDocRef(roomPin, p.id), { eliminated: true }).catch(() => {})
+          toEliminate.map((entry) =>
+            updateDoc(getPlayerDocRef(roomPin, entry.id), { eliminated: true }).catch(() => {})
           )
         );
       }
@@ -3372,13 +4579,18 @@ export default function App() {
     if (nextIdx >= totalR) {
       await updateDoc(getRoomDocRef(roomPin), { status: 'finished' });
     } else {
-      // Reset tiến độ vòng mới cho mọi người
       await Promise.all(
         players.map((p) =>
-          updateDoc(getPlayerDocRef(roomPin, p.id), { roundProgress: 0 }).catch(() => {})
+          updateDoc(getPlayerDocRef(roomPin, p.id), {
+            roundProgress: 0,
+            roundFinishedTime: null,
+          }).catch(() => {})
         )
       );
-      await updateDoc(getRoomDocRef(roomPin), { currentRoundIndex: nextIdx });
+      await updateDoc(getRoomDocRef(roomPin), {
+        status: 'playing',
+        currentRoundIndex: nextIdx,
+      });
     }
   };
 
@@ -3484,12 +4696,37 @@ export default function App() {
             onProgress={onProg}
           />
         );
-      case 'battleship':
+      case 'path_maze':
         return (
-          <BattleshipGame
+          <PathMemoryMazeGame
+            key={`${key}-${cfg.showSeconds ?? 'def'}`}
+            difficulty={cfg.difficulty}
+            showSeconds={cfg.showSeconds}
+            puzzleSeed={seedValue}
+            onComplete={onDone}
+            onProgress={onProg}
+          />
+        );
+      case 'proverb_scramble':
+        return (
+          <ProverbScrambleGame
+            key={`${key}-${cfg.questionCount ?? 'def'}`}
+            difficulty={cfg.difficulty}
+            questionCount={cfg.questionCount}
+            puzzleSeed={seedValue}
+            playerId={user?.uid || 'guest'}
+            timeLeft={timeLeft}
+            onComplete={onDone}
+            onProgress={onProg}
+          />
+        );
+      case 'odd_one_out':
+        return (
+          <OddOneOutGame
             key={key}
             difficulty={cfg.difficulty}
             puzzleSeed={seedValue}
+            timeLeft={timeLeft}
             onComplete={onDone}
             onProgress={onProg}
           />
@@ -3503,7 +4740,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen font-sans flex flex-col bg-[#050b18] text-slate-100 relative overflow-x-hidden">
-      {/* Nút Chỉnh âm thanh ở góc trên bên phải màn hình chính */}
       {view === 'home' && (
         <div className="fixed top-4 right-4 z-40">
           <div className="relative">
@@ -3581,7 +4817,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Toast thông báo */}
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 text-white border border-cyan-400/50 shadow-2xl text-xs sm:text-sm font-bold text-center max-w-[90vw]">
           {toast}
@@ -3589,7 +4824,7 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 1: MÀN HÌNH CHÍNH CYBER ARENA (KHÔNG CÒN PHẦN LUYỆN TẬP)        */}
+      {/* VIEW 1: MÀN HÌNH CHÍNH CYBER ARENA                                     */}
       {/* ==================================================================== */}
       {view === 'home' && (
         <main className="flex-1 flex flex-col items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_rgba(6,182,212,0.18),_transparent_55%),radial-gradient(ellipse_at_bottom,_rgba(217,70,239,0.14),_transparent_55%)]">
@@ -3703,7 +4938,7 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 2: CỔNG QUẢN TRỊ (CÓ BÁNH RĂNG ĐỔI MẬT KHẨU + SỐ NGƯỜI TỐI ĐA) */}
+      {/* VIEW 2: CỔNG QUẢN TRỊ (HOST)                                         */}
       {/* ==================================================================== */}
       {view === 'host_setup' && (
         <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
@@ -3735,7 +4970,6 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-              {/* Tên Host */}
               <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
                 <label className="block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">
                   TÊN HIỂN THỊ CHỦ PHÒNG
@@ -3759,7 +4993,6 @@ export default function App() {
                 </label>
               </div>
 
-              {/* Cài đặt số lượng người chơi tối đa */}
               <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
                 <label className="block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">
                   SỐ NGƯỜI CHƠI TỐI ĐA
@@ -3793,7 +5026,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Chế độ giải đấu */}
               <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
                 <label className="block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">
                   CHẾ ĐỘ GIẢI ĐẤU
@@ -3813,15 +5045,15 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => { sfx.click(); setTournamentMode('total_time'); }}
+                    onClick={() => { sfx.click(); setTournamentMode('rank_points'); }}
                     className={`text-left p-2.5 rounded-xl border transition-all ${
-                      tournamentMode === 'total_time'
+                      tournamentMode !== 'elimination'
                         ? 'bg-amber-500/15 border-amber-400'
                         : 'bg-[#091120] border-slate-700/80 hover:border-slate-600'
                     }`}
                   >
-                    <div className="font-extrabold text-xs text-white">Tổng thời gian</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">Không loại, cộng giờ</div>
+                    <div className="font-extrabold text-xs text-white">Tính điểm xếp hạng</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">Hạng 1 được N-1 điểm, giảm dần về 0</div>
                   </button>
                 </div>
               </div>
@@ -3833,7 +5065,7 @@ export default function App() {
                   CHỌN TRÒ CHƠI & THỨ TỰ VÒNG ({roundConfigs.length} VÒNG)
                 </span>
                 <div className="flex items-center gap-1.5">
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                     <button
                       key={n}
                       type="button"
@@ -3910,7 +5142,14 @@ export default function App() {
                     <div className="flex items-center gap-2 ml-auto">
                       <select
                         value={rc.difficulty}
-                        onChange={(e) => updateRoundField(idx, 'difficulty', e.target.value)}
+                        onChange={(e) => {
+                          const nextDiff = e.target.value;
+                          updateRoundField(idx, 'difficulty', nextDiff);
+                          if (rc.id === 'proverb_scramble') {
+                            const autoCount = nextDiff === 'easy' ? 5 : nextDiff === 'medium' ? 7 : 10;
+                            updateRoundField(idx, 'questionCount', autoCount);
+                          }
+                        }}
                         className="px-2.5 py-1.5 rounded-lg bg-[#111c30] border border-slate-700 text-xs font-bold text-slate-200 focus:border-cyan-400 focus:outline-none"
                       >
                         <option value="easy">Dễ</option>
@@ -3933,6 +5172,59 @@ export default function App() {
                         />
                         <span className="text-[11px] text-slate-400">s</span>
                       </div>
+
+                      {rc.id === 'proverb_scramble' && (
+                        <div
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/40"
+                          title="Số lượng câu hỏi cần giải trong vòng này"
+                        >
+                          <span className="text-[11px] font-bold text-emerald-300">Số câu:</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={20}
+                            step={1}
+                            value={
+                              rc.questionCount ??
+                              (rc.difficulty === 'easy' ? 5 : rc.difficulty === 'medium' ? 7 : 10)
+                            }
+                            onChange={(e) =>
+                              updateRoundField(
+                                idx,
+                                'questionCount',
+                                Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1)))
+                              )
+                            }
+                            className="w-10 bg-transparent text-xs font-black text-amber-300 text-center focus:outline-none"
+                          />
+                        </div>
+                      )}
+
+                      {rc.id === 'path_maze' && (
+                        <div
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/40"
+                          title="Thời gian hiện đường đi ánh sáng trước khi tắt"
+                        >
+                          <EyeIcon className="w-3.5 h-3.5 text-cyan-300" />
+                          <span className="text-[11px] font-bold text-cyan-300 hidden sm:inline">Hiện ô:</span>
+                          <input
+                            type="number"
+                            min={0.5}
+                            max={15}
+                            step={0.5}
+                            value={rc.showSeconds ?? (rc.difficulty === 'easy' ? 3.5 : rc.difficulty === 'hard' ? 2.5 : 3)}
+                            onChange={(e) =>
+                              updateRoundField(
+                                idx,
+                                'showSeconds',
+                                Math.max(0.5, Math.min(15, Number(e.target.value) || 3))
+                              )
+                            }
+                            className="w-11 bg-transparent text-xs font-black text-amber-300 text-center focus:outline-none"
+                          />
+                          <span className="text-[11px] text-cyan-300">s</span>
+                        </div>
+                      )}
 
                       {rc.id === 'jigsaw' && (
                         <button
@@ -3970,10 +5262,10 @@ export default function App() {
       {/* ==================================================================== */}
       {view === 'lobby' && (
         <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-3xl bg-[#0a1324] border border-cyan-500/30 p-6 text-center shadow-2xl">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#0a1324] border border-cyan-500/30 p-6 text-center shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-extrabold border border-cyan-500/30">
-                {roomData?.mode === 'elimination' ? 'Loại trực tiếp' : 'Tổng thời gian'}
+                {roomData?.mode === 'elimination' ? 'Loại trực tiếp • Tính điểm (0 → N-1đ)' : 'Tính điểm xếp hạng (0 → N-1đ)'}
               </span>
               <div className="flex items-center gap-2">
                 {isHost && (
@@ -3982,7 +5274,7 @@ export default function App() {
                     onClick={() => { sfx.click(); setView('host_setup'); }}
                     className="flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold border border-amber-500/30 hover:bg-amber-500/25"
                   >
-                    <SettingsIcon className="w-3.5 h-3.5" /> Tùy chỉnh giải
+                    <SettingsIcon className="w-3.5 h-3.5" /> Cài đặt phòng
                   </button>
                 )}
                 <button
@@ -3990,48 +5282,79 @@ export default function App() {
                   onClick={handleCancelToHome}
                   className="flex items-center gap-1 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold border border-rose-500/30 hover:bg-rose-500/25"
                 >
-                  <LogOutIcon className="w-3.5 h-3.5" /> Thoát phòng
+                  <HomeIcon className="w-3.5 h-3.5" /> Hủy về trang chính
                 </button>
               </div>
             </div>
 
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">MÃ PIN PHÒNG</p>
-            <div className="text-4xl sm:text-5xl font-black tracking-[0.25em] text-cyan-400 my-2">
-              {roomPin}
-            </div>
-
-            <div className="flex justify-center mb-5">
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">MÃ PIN PHÒNG</div>
+            <div className="flex items-center justify-center gap-3 my-2">
+              <span className="text-4xl sm:text-5xl font-black tracking-[0.2em] text-cyan-400">
+                {roomPin}
+              </span>
               <button
                 type="button"
                 onClick={copyInviteLink}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700"
+                className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                title="Copy link mời"
               >
-                {copied ? <CheckIcon className="w-4 h-4 text-emerald-400" /> : <CopyIcon className="w-4 h-4" />}
-                {copied ? 'Đã copy link mời!' : 'Copy Link Mời Bạn Bè'}
+                {copied ? <CheckIcon className="w-5 h-5 text-emerald-400" /> : <CopyIcon className="w-5 h-5" />}
               </button>
             </div>
+            <p className="text-xs text-slate-400 mb-5">
+              Đề thi được đổi mới tự động cho mỗi phòng • Chia sẻ mã PIN <strong>{roomPin}</strong> cho bạn bè cùng vào.
+            </p>
 
-            <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4 mb-5">
-              <div className="flex items-center justify-between text-xs font-extrabold text-slate-400 mb-3">
-                <span className="flex items-center gap-1.5">
-                  <UsersIcon className="w-4 h-4 text-cyan-400" /> Người chơi ({players.length}/{roomData?.maxPlayers || maxPlayers})
-                </span>
-                <span>{roomData?.rounds?.length || 0} vòng thi đấu</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 text-left">
+              <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
+                <div className="flex items-center justify-between text-xs font-extrabold text-slate-400 mb-3">
+                  <span className="flex items-center gap-1.5">
+                    <UsersIcon className="w-4 h-4 text-cyan-400" /> Người chơi ({players.length}/{roomData?.maxPlayers || maxPlayers})
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 max-h-[210px] overflow-y-auto pr-1">
+                  {players.map((p) => {
+                    const av = AVATARS.find((a) => a.id === p.avatar) || AVATARS[0];
+                    return (
+                      <div
+                        key={p.id}
+                        className="flex items-center gap-2 bg-[#091120] px-2.5 py-2 rounded-xl border border-slate-800"
+                      >
+                        <span className="text-lg shrink-0">{av.emoji}</span>
+                        <span className="text-xs font-bold text-slate-200 truncate">{p.name}</span>
+                        {p.isHost && <CrownIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {players.map((p) => {
-                  const av = AVATARS.find((a) => a.id === p.avatar) || AVATARS[0];
-                  return (
+
+              <div className="rounded-2xl bg-[#111c30] border border-slate-800 p-4">
+                <div className="flex items-center justify-between text-xs font-extrabold text-slate-400 mb-3">
+                  <span>LỘ TRÌNH CÁC VÒNG ĐẤU ({roomData?.rounds?.length || 0})</span>
+                  <span className="text-[10px] text-amber-300 font-black">N = {players.length}</span>
+                </div>
+                <div className="space-y-2 max-h-[210px] overflow-y-auto pr-1">
+                  {(roomData?.rounds || []).map((r, idx) => (
                     <div
-                      key={p.id}
-                      className="flex items-center gap-2 bg-[#091120] px-3 py-2 rounded-xl border border-slate-800"
+                      key={`${r.id}-${idx}`}
+                      className="flex items-center justify-between gap-2 bg-[#091120] px-3 py-2 rounded-xl border border-slate-800"
                     >
-                      <span className="text-xl">{av.emoji}</span>
-                      <span className="text-xs font-bold text-slate-200 truncate">{p.name}</span>
-                      {p.isHost && <CrownIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold text-white truncate">
+                          <span className="text-cyan-400 mr-1">V{idx + 1}.</span>
+                          {r.title}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {DIFF_LABELS[r.difficulty] || 'Dễ'} • {r.duration}s
+                        </div>
+                      </div>
+                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black">
+                        Tính điểm (0 → N-1đ)
+                      </span>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -4062,16 +5385,18 @@ export default function App() {
         <ArenaThreeColumnLayout
           roundIndex={currentRoundIdx}
           totalRounds={roomData?.rounds?.length || 1}
+          roundsList={roomData?.rounds || []}
           roundCfg={activeRoundCfg}
           timeLeft={timeLeft}
           elapsedInRound={elapsedInRound}
           myProgress={myProgress}
+          myFinishTime={roundFinishedElapsed}
           players={players}
           myUid={user?.uid}
           isHost={isHost}
           messages={messages}
           onSendMessage={handleSendChatMessage}
-          onNextRound={handleNextRound}
+          onNextRound={handleFinishCurrentRound}
           onCancelToHome={handleCancelToHome}
         >
           {amEliminated && !spectating ? (
@@ -4118,14 +5443,18 @@ export default function App() {
           ) : (
             <div className="py-10 text-center">
               <TrophyIcon className="w-14 h-14 text-amber-400 mx-auto mb-3" />
-              <h3 className="text-xl font-black text-white">Đã hoàn thành vòng {currentRoundIdx + 1}!</h3>
+              <h3 className="text-xl font-black text-white">
+                {myProgress >= 100
+                  ? `Đã hoàn thành vòng ${currentRoundIdx + 1}!`
+                  : `Hết giờ vòng ${currentRoundIdx + 1}!`}
+              </h3>
               <p className="text-sm text-emerald-400 font-bold mt-1">
-                Thời gian vòng này: {formatSeconds(elapsedInRound)}
+                Thời gian ghi nhận vòng này: {formatPreciseSeconds(roundFinishedElapsed ?? elapsedInRound)}
               </p>
               <p className="text-xs text-slate-400 mt-3">
                 {isHost
-                  ? 'Bấm "Vòng tiếp →" ở góc trên để chuyển sang vòng kế tiếp.'
-                  : 'Đang chờ Chủ phòng chuyển vòng tiếp theo...'}
+                  ? 'Bấm "Chốt điểm vòng →" ở góc trên để tổng kết điểm vòng và chuyển sang vòng kế tiếp.'
+                  : 'Đang chờ Chủ phòng chốt điểm vòng đấu...'}
               </p>
             </div>
           )}
@@ -4133,46 +5462,188 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 5: BẢNG VÀNG CHUNG CUỘC (GIỮ NGUYÊN PHÒNG → TỰ VỀ LOBBY)       */}
+      {/* VIEW 4B: BẢNG TỔNG KẾT ĐIỂM SAU MỖI VÒNG ĐẤU (ROUND SUMMARY)         */}
       {/* ==================================================================== */}
-      {view === 'results' && (
+      {view === 'round_summary' && roomData?.lastRoundSummary && (
         <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-[#0a1324] border border-amber-500/30 p-6 text-center shadow-2xl">
-            <TrophyIcon className="w-14 h-14 text-amber-400 mx-auto mb-2" />
-            <h2 className="text-2xl font-black text-white">BẢNG VÀNG CHUNG CUỘC</h2>
-            <p className="text-xs text-slate-400 mb-5">
-              Phòng {roomPin} • Tự động về Phòng chờ sau <strong className="text-cyan-400">{returnLobbyCountdown}s</strong>
-            </p>
+          <div className="w-full max-w-xl rounded-3xl bg-[#0a1324] border border-cyan-500/40 p-6 shadow-2xl">
+            <div className="text-center mb-5">
+              <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-black uppercase tracking-wider">
+                Tổng kết điểm • Vòng {roomData.lastRoundSummary.roundIndex + 1}/{roomData.rounds?.length || 1}
+              </span>
+              <h2 className="text-2xl font-black text-white mt-2">
+                {roomData.lastRoundSummary.roundTitle}
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Quy tắc: {roomData.lastRoundSummary.totalActive} thí sinh • Điểm vòng = N - Hạng (từ 0 đến {Math.max(1, roomData.lastRoundSummary.totalActive - 1)} điểm)
+              </p>
+            </div>
 
-            <div className="space-y-2.5 mb-6 max-h-[300px] overflow-y-auto pr-1">
-              {players.map((p, idx) => {
-                const av = AVATARS.find((a) => a.id === p.avatar) || AVATARS[0];
+            <div className="space-y-2 mb-6 max-h-[340px] overflow-y-auto pr-1">
+              {(roomData.lastRoundSummary.entries || []).map((entry) => {
+                const av = AVATARS.find((a) => a.id === entry.avatar) || AVATARS[0];
+                const isMe = entry.id === user?.uid;
+                const perfText = entry.completed
+                  ? `✓ ${entry.finishTime !== null ? formatPreciseSeconds(entry.finishTime) : '100%'}`
+                  : `${entry.progress}%`;
                 return (
                   <div
-                    key={p.id}
-                    className={`flex items-center justify-between px-4 py-3 rounded-2xl border ${
-                      idx === 0
+                    key={entry.id}
+                    className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-4 py-3 rounded-2xl border ${
+                      entry.rank === 1
                         ? 'bg-amber-500/15 border-amber-400'
+                        : isMe
+                        ? 'bg-cyan-500/15 border-cyan-400/60'
                         : 'bg-[#111c30] border-slate-800'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="w-6 text-sm font-black text-amber-400">#{idx + 1}</span>
-                      <span className="text-2xl">{av.emoji}</span>
-                      <div className="text-left">
-                        <div className="font-extrabold text-sm text-white">{p.name}</div>
-                        <div className="text-[11px] text-slate-400">
-                          Qua {p.roundsCompleted || 0} vòng
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-7 text-sm font-black shrink-0 ${
+                          entry.rank === 1
+                            ? 'text-amber-400'
+                            : entry.rank === 2
+                            ? 'text-slate-300'
+                            : entry.rank === 3
+                            ? 'text-orange-400'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        #{entry.rank}
+                      </span>
+                      <span className="text-xl shrink-0">{av.emoji}</span>
+                      <span className="font-extrabold text-sm text-white truncate">{entry.name}</span>
                     </div>
-                    <span className="font-black text-cyan-400 text-sm">
-                      {formatSeconds(p.totalTime || 0)}
-                    </span>
+
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-black ml-auto">
+                      <span className={entry.completed ? 'text-emerald-400' : 'text-slate-300'}>
+                        {perfText}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                        +{entry.roundScore} điểm
+                      </span>
+                      <span className="text-slate-500">|</span>
+                      <span className="text-amber-300">
+                        Tổng: {entry.newTotalScore} điểm
+                      </span>
+                    </div>
                   </div>
                 );
               })}
             </div>
+
+            {isHost ? (
+              <button
+                type="button"
+                onClick={handleAdvanceFromSummary}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400 hover:brightness-110 text-slate-950 font-black text-base shadow-lg"
+              >
+                {currentRoundIdx + 1 >= (roomData?.rounds?.length || 1)
+                  ? 'XEM BẢNG VÀNG CHUNG CUỘC 🏆'
+                  : `BẮT ĐẦU VÒNG ${currentRoundIdx + 2} →`}
+              </button>
+            ) : (
+              <p className="text-center text-xs font-bold text-cyan-300 animate-pulse">
+                Đang chờ Chủ phòng chuyển sang vòng tiếp theo...
+              </p>
+            )}
+          </div>
+        </main>
+      )}
+
+      {/* ==================================================================== */}
+      {/* VIEW 5: BẢNG VÀNG CHUNG CUỘC (BỤC VINH QUANG TOP 3 THEO TỔNG ĐIỂM)   */}
+      {/* ==================================================================== */}
+      {view === 'results' && (
+        <main className="flex-1 flex flex-col items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#0a1324] border border-amber-500/35 p-6 text-center shadow-2xl">
+            <TrophyIcon className="w-12 h-12 text-amber-400 mx-auto mb-1.5" />
+            <h2 className="text-2xl font-black text-white">BẢNG VÀNG CHUNG CUỘC</h2>
+            <p className="text-xs text-slate-400 mb-5">
+              Phòng {roomPin} • Xếp hạng theo Tổng Điểm (bằng điểm xét tổng thời gian) • Về Phòng chờ sau{' '}
+              <strong className="text-cyan-400">{returnLobbyCountdown}s</strong>
+            </p>
+
+            {players.length > 0 && (
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 items-end mb-6">
+                {[1, 0, 2].map((pIdx) => {
+                  const p = players[pIdx];
+                  if (!p) return <div key={pIdx} />;
+                  const av = AVATARS.find((a) => a.id === p.avatar) || AVATARS[0];
+                  const isFirst = pIdx === 0;
+                  const isSecond = pIdx === 1;
+                  return (
+                    <div
+                      key={p.id}
+                      className={`flex flex-col items-center rounded-2xl border p-3 sm:p-4 transition-all ${
+                        isFirst
+                          ? 'bg-gradient-to-b from-amber-500/25 via-amber-500/10 to-[#111c30] border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.28)] pb-5 -mt-3'
+                          : isSecond
+                          ? 'bg-gradient-to-b from-slate-400/20 to-[#111c30] border-slate-400/60'
+                          : 'bg-gradient-to-b from-orange-500/20 to-[#111c30] border-orange-400/60'
+                      }`}
+                    >
+                      <span
+                        className={`text-xs font-black px-2.5 py-0.5 rounded-full mb-1.5 ${
+                          isFirst
+                            ? 'bg-amber-400 text-slate-950'
+                            : isSecond
+                            ? 'bg-slate-300 text-slate-950'
+                            : 'bg-orange-400 text-slate-950'
+                        }`}
+                      >
+                        #{pIdx + 1}
+                      </span>
+                      <span className={isFirst ? 'text-4xl mb-1' : 'text-3xl mb-1'}>{av.emoji}</span>
+                      <div className="font-extrabold text-xs sm:text-sm text-white truncate w-full">
+                        {p.name}
+                      </div>
+                      <div
+                        className={`mt-2 font-black tracking-tight ${
+                          isFirst
+                            ? 'text-xl sm:text-2xl text-amber-300'
+                            : 'text-lg sm:text-xl text-cyan-300'
+                        }`}
+                      >
+                        {p.totalScore || 0} ĐIỂM
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 mt-1">
+                        {p.roundsCompleted || 0} vòng • {formatPreciseSeconds(p.totalTime || 0)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {players.length > 3 && (
+              <div className="space-y-2 mb-6 max-h-[210px] overflow-y-auto pr-1">
+                {players.slice(3).map((p, idx) => {
+                  const rank = idx + 4;
+                  const av = AVATARS.find((a) => a.id === p.avatar) || AVATARS[0];
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border bg-[#111c30] border-slate-800"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-7 text-sm font-black text-slate-400 shrink-0">#{rank}</span>
+                        <span className="text-xl shrink-0">{av.emoji}</span>
+                        <div className="text-left min-w-0">
+                          <div className="font-extrabold text-sm text-white truncate">{p.name}</div>
+                          <div className="text-[11px] text-slate-400">
+                            {p.roundsCompleted || 0} vòng • {formatPreciseSeconds(p.totalTime || 0)}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="font-black text-amber-300 text-sm shrink-0 ml-2">
+                        Tổng: {p.totalScore || 0} điểm
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-2.5">
               {isHost && (
